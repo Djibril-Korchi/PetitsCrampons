@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -16,6 +19,7 @@ import com.example.coachfootjeune.ui.history.HistoryScreen
 import com.example.coachfootjeune.ui.home.HomeScreen
 import com.example.coachfootjeune.ui.login.LoginScreen
 import com.example.coachfootjeune.ui.match.MatchScreen
+import com.example.coachfootjeune.ui.players.PlayerViewModel
 import com.example.coachfootjeune.ui.players.PlayersScreen
 
 @Composable
@@ -40,7 +44,14 @@ fun PetitCramponApp() {
         }
         composable(Destinations.EFFECTIF) {
             HomeScreen(ongletSelectionne = OngletAccueil.EFFECTIF, onSelectOnglet = selectOnglet) {
-                PlayersScreen()
+                val viewModel: PlayerViewModel = viewModel()
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+                PlayersScreen(
+                    joueurs = uiState.joueursActifs,
+                    nombrePresents = uiState.joueursPresents.size,
+                    onChangerPresence = viewModel::changerPresence,
+                )
             }
         }
         composable(Destinations.MATCH) {
