@@ -13,7 +13,7 @@ object Destinations {
     const val HISTORIQUE = "historique"
     const val DETAIL_MATCH = "detail/{matchId}"
 
-    fun detailMatch(matchId: Long) = "detail/$matchId"
+    fun detailMatch(matchId: String) = "detail/$matchId"
 }
 
 enum class OngletAccueil(val route: String, val libelle: String, val icone: ImageVector) {

@@ -1,3 +1,19 @@
 <resources>
     <string name="app_name">CoachFootJeune</string>
+
+    <plurals name="history_match_count">
+        <item quantity="one">%d match</item>
+        <item quantity="other">%d matchs</item>
+    </plurals>
+    <string name="history_match_title">%1$s · %2$s</string>
+    <string name="history_match_score">%1$d – %2$d</string>
+    <plurals name="history_event_count">
+        <item quantity="one">%d événement</item>
+        <item quantity="other">%d événements</item>
+    </plurals>
+    <string name="history_match_summary">%1$s · %2$s</string>
+    <string name="history_empty">Aucun match à afficher</string>
+    <string name="history_error_load">Impossible de synchroniser les matchs</string>
+    <string name="history_retry">Réessayer</string>
+    <string name="history_loading">Chargement des matchs</string>
 </resources>

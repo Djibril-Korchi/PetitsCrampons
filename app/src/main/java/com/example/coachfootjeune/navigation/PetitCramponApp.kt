@@ -12,7 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.coachfootjeune.ui.history.HistoryScreen
+import com.example.coachfootjeune.ui.history.HistoryRoute
 import com.example.coachfootjeune.ui.home.HomeScreen
 import com.example.coachfootjeune.ui.login.LoginScreen
 import com.example.coachfootjeune.ui.match.MatchScreen
@@ -50,14 +50,14 @@ fun PetitCramponApp() {
         }
         composable(Destinations.HISTORIQUE) {
             HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet) {
-                HistoryScreen()
+                HistoryRoute(onOpenMatch = { matchId -> navController.navigate(Destinations.detailMatch(matchId)) })
             }
         }
         composable(
             route = Destinations.DETAIL_MATCH,
-            arguments = listOf(navArgument("matchId") { type = NavType.LongType }),
+            arguments = listOf(navArgument("matchId") { type = NavType.StringType }),
         ) { entry ->
-            val matchId = entry.arguments?.getLong("matchId")
+            val matchId = entry.arguments?.getString("matchId")
 
             HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
