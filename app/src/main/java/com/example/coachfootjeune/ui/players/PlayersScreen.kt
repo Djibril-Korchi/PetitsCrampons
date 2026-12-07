@@ -11,6 +11,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,13 +26,23 @@ fun PlayersScreen(
     joueurs: List<Player>,
     nombrePresents: Int,
     onChangerPresence: (Long, Boolean) -> Unit,
+    onAjouter: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = "$nombrePresents / ${joueurs.size} présents",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "$nombrePresents / ${joueurs.size} présents",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onAjouter) {                // NOUVEAU
+                Text("+ Ajouter")
+            }
+        }
+
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(joueurs, key = { it.id }) { joueur ->
@@ -91,6 +102,7 @@ private fun PlayersScreenPreview() {
             joueurs = joueurs,
             nombrePresents = joueurs.count { it.estPresent },
             onChangerPresence = { _, _ -> },
+            onAjouter = {},
         )
     }
 }

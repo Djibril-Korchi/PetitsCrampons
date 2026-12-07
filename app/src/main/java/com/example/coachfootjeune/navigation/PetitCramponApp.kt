@@ -19,11 +19,14 @@ import com.example.coachfootjeune.ui.history.HistoryScreen
 import com.example.coachfootjeune.ui.home.HomeScreen
 import com.example.coachfootjeune.ui.login.LoginScreen
 import com.example.coachfootjeune.ui.match.MatchScreen
+import com.example.coachfootjeune.ui.players.AddPlayerScreen
 import com.example.coachfootjeune.ui.players.PlayerViewModel
 import com.example.coachfootjeune.ui.players.PlayersScreen
 
 @Composable
 fun PetitCramponApp() {
+    val playerViewModel: PlayerViewModel = viewModel()
+    val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val selectOnglet: (OngletAccueil) -> Unit = { onglet ->
         navController.navigate(onglet.route) {
@@ -64,17 +67,24 @@ fun PetitCramponApp() {
                 HistoryScreen()
             }
         }
-        composable(
-            route = Destinations.DETAIL_MATCH,
-            arguments = listOf(navArgument("matchId") { type = NavType.LongType }),
-        ) { entry ->
-            val matchId = entry.arguments?.getLong("matchId")
-
-            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Détail du match n°$matchId", style = MaterialTheme.typography.headlineMedium)
-                }
+        composable(Destinations.EFFECTIF) {
+            HomeScreen(ongletSelectionne = OngletAccueil.EFFECTIF, onSelectOnglet = selectOnglet) {
+                PlayersScreen(
+                    joueurs = playerState.joueursActifs,
+                    nombrePresents = playerState.joueursPresents.size,
+                    onChangerPresence = playerViewModel::changerPresence,
+                    onAjouter = { navController.navigate(Destinations.AJOUT_JOUEUR) },
+                )
             }
+        }
+        composable(Destinations.AJOUT_JOUEUR) {
+            AddPlayerScreen(
+                onAjouter = { prenom, numero, poste, gardien ->
+                    playerViewModel.ajouterJoueur(prenom, numero, poste, gardien)
+                    navController.popBackStack()   // retour à la liste
+                },
+                onRetour = { navController.popBackStack() },
+            )
         }
     }
 }
