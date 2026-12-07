@@ -1,0 +1,462 @@
+[
+  {
+    "id": "m-2026-10-31",
+    "date": "2026-10-31",
+    "opponent": "FC Voisins",
+    "playersPerTeam": 5,
+    "teamScore": 2,
+    "opponentScore": 1,
+    "events": [
+      {
+        "id": "evt-0409",
+        "matchId": "m-2026-10-31",
+        "minute": 0,
+        "type": "PERIOD_START"
+      },
+      {
+        "id": "evt-0410",
+        "matchId": "m-2026-10-31",
+        "minute": 3,
+        "type": "GOAL",
+        "team": "HOME",
+        "playerId": "p-7"
+      },
+      {
+        "id": "evt-0411",
+        "matchId": "m-2026-10-31",
+        "minute": 9,
+        "type": "FOUL",
+        "team": "HOME",
+        "playerId": "p-4",
+        "comment": "Coup franc adverse"
+      },
+      {
+        "id": "evt-0412",
+        "matchId": "m-2026-10-31",
+        "minute": 12,
+        "type": "FOUL",
+        "team": "HOME",
+        "playerId": "p-12",
+        "comment": "Tacle en retard"
+      },
+      {
+        "id": "evt-0413",
+        "matchId": "m-2026-10-31",
+        "minute": 18,
+        "type": "OPPONENT_GOAL",
+        "team": "AWAY"
+      },
+      {
+        "id": "evt-0414",
+        "matchId": "m-2026-10-31",
+        "minute": 20,
+        "type": "PERIOD_END"
+      },
+      {
+        "id": "evt-0415",
+        "matchId": "m-2026-10-31",
+        "minute": 20,
+        "type": "PERIOD_START"
+      },
+      {
+        "id": "evt-0416",
+        "matchId": "m-2026-10-31",
+        "minute": 21,
+        "type": "SUBSTITUTION",
+        "team": "HOME",
+        "playerId": "p-10",
+        "comment": "Remplace Léo"
+      },
+      {
+        "id": "evt-0417",
+        "matchId": "m-2026-10-31",
+        "minute": 24,
+        "type": "INJURY",
+        "team": "HOME",
+        "playerId": "p-5",
+        "comment": "Cheville, reprend après soins"
+      },
+      {
+        "id": "evt-0418",
+        "matchId": "m-2026-10-31",
+        "minute": 25,
+        "type": "FOUL",
+        "team": "AWAY",
+        "comment": "Main"
+      },
+      {
+        "id": "evt-0419",
+        "matchId": "m-2026-10-31",
+        "minute": 27,
+        "type": "GOAL",
+        "team": "HOME",
+        "playerId": "p-8"
+      },
+      {
+        "id": "evt-0420",
+        "matchId": "m-2026-10-31",
+        "minute": 30,
+        "type": "SUBSTITUTION",
+        "team": "HOME",
+        "playerId": "p-9",
+        "comment": "Remplace Lina"
+      },
+      {
+        "id": "evt-0421",
+        "matchId": "m-2026-10-31",
+        "minute": 35,
+        "type": "FOUL",
+        "team": "HOME",
+        "playerId": "p-3"
+      },
+      {
+        "id": "evt-0422",
+        "matchId": "m-2026-10-31",
+        "minute": 40,
+        "type": "PERIOD_END"
+      }
+    ]
+  },
+  {
+    "id": "m-2026-10-24",
+    "date": "2026-10-24",
+    "opponent": "AS Plaine",
+    "playersPerTeam": 5,
+    "teamScore": 0,
+    "opponentScore": 0,
+    "events": [
+      {
+        "id": "evt-0380",
+        "matchId": "m-2026-10-24",
+        "minute": 0,
+        "type": "PERIOD_START"
+      },
+      {
+        "id": "evt-0381",
+        "matchId": "m-2026-10-24",
+        "minute": 6,
+        "type": "FOUL",
+        "team": "AWAY",
+        "comment": "Hors-jeu"
+      },
+      {
+        "id": "evt-0382",
+        "matchId": "m-2026-10-24",
+        "minute": 11,
+        "type": "FOUL",
+        "team": "HOME",
+        "playerId": "p-10",
+        "comment": "Accrochage"
+      },
+      {
+        "id": "evt-0383",
+        "matchId": "m-2026-10-24",
+        "minute": 20,
+        "type": "PERIOD_END"
+      },
+      {
+        "id": "evt-0384",
+        "matchId": "m-2026-10-24",
+        "minute": 20,
+        "type": "PERIOD_START"
+      },
+      {
+        "id": "evt-0385",
+        "matchId": "m-2026-10-24",
+        "minute": 23,
+        "type": "SUBSTITUTION",
+        "team": "HOME",
+        "playerId": "p-9",
+        "comment": "Remplace Inès"
+      },
+      {
+        "id": "evt-0386",
+        "matchId": "m-2026-10-24",
+        "minute": 28,
+        "type": "INJURY",
+        "team": "HOME",
+        "playerId": "p-3",
+        "comment": "Choc, sort sur blessure"
+      },
+      {
+        "id": "evt-0387",
+        "matchId": "m-2026-10-24",
+        "minute": 29,
+        "type": "SUBSTITUTION",
+        "team": "HOME",
+        "playerId": "p-5",
+        "comment": "Remplace Lina"
+      },
+      {
+        "id": "evt-0388",
+        "matchId": "m-2026-10-24",
+        "minute": 40,
+        "type": "PERIOD_END"
+      }
+    ]
+  },
+  {
+    "id": "m-2026-10-17",
+    "date": "2026-10-17",
+    "opponent": "US Rive",
+    "playersPerTeam": 8,
+    "teamScore": 1,
+    "opponentScore": 3,
+    "events": [
+      {
+        "id": "evt-0340",
+        "matchId": "m-2026-10-17",
+        "minute": 0,
+        "type": "PERIOD_START"
+      },
+      {
+        "id": "evt-0341",
+        "matchId": "m-2026-10-17",
+        "minute": 5,
+        "type": "OPPONENT_GOAL",
+        "team": "AWAY"
+      },
+      {
+        "id": "evt-0342",
+        "matchId": "m-2026-10-17",
+        "minute": 8,
+        "type": "FOUL",
+        "team": "HOME",
+        "playerId": "p-4"
+      },
+      {
+        "id": "evt-0343",
+        "matchId": "m-2026-10-17",
+        "minute": 10,
+        "type": "GOAL",
+        "team": "HOME",
+        "playerId": "p-10",
+        "comment": "Frappe du gauche"
+      },
+      {
+        "id": "evt-0344",
+        "matchId": "m-2026-10-17",
+        "minute": 14,
+        "type": "FOUL",
+        "team": "AWAY",
+        "comment": "Coup franc pour nous"
+      },
+      {
+        "id": "evt-0345",
+        "matchId": "m-2026-10-17",
+        "minute": 17,
+        "type": "OPPONENT_GOAL",
+        "team": "AWAY",
+        "comment": "Contre-attaque"
+      },
+      {
+        "id": "evt-0346",
+        "matchId": "m-2026-10-17",
+        "minute": 20,
+        "type": "PERIOD_END"
+      },
+      {
+        "id": "evt-0347",
+        "matchId": "m-2026-10-17",
+        "minute": 20,
+        "type": "PERIOD_START"
+      },
+      {
+        "id": "evt-0348",
+        "matchId": "m-2026-10-17",
+        "minute": 22,
+        "type": "SUBSTITUTION",
+        "team": "HOME",
+        "playerId": "p-11",
+        "comment": "Remplace Sami"
+      },
+      {
+        "id": "evt-0349",
+        "matchId": "m-2026-10-17",
+        "minute": 24,
+        "type": "SUBSTITUTION",
+        "team": "HOME",
+        "playerId": "p-2",
+        "comment": "Remplace Yanis"
+      },
+      {
+        "id": "evt-0350",
+        "matchId": "m-2026-10-17",
+        "minute": 27,
+        "type": "FOUL",
+        "team": "HOME",
+        "playerId": "p-8",
+        "comment": "Retard sur l'adversaire"
+      },
+      {
+        "id": "evt-0351",
+        "matchId": "m-2026-10-17",
+        "minute": 30,
+        "type": "INJURY",
+        "team": "HOME",
+        "playerId": "p-7",
+        "comment": "Genou, soigné"
+      },
+      {
+        "id": "evt-0352",
+        "matchId": "m-2026-10-17",
+        "minute": 31,
+        "type": "SUBSTITUTION",
+        "team": "HOME",
+        "playerId": "p-9",
+        "comment": "Remplace Léo"
+      },
+      {
+        "id": "evt-0353",
+        "matchId": "m-2026-10-17",
+        "minute": 33,
+        "type": "OPPONENT_GOAL",
+        "team": "AWAY"
+      },
+      {
+        "id": "evt-0354",
+        "matchId": "m-2026-10-17",
+        "minute": 35,
+        "type": "FOUL",
+        "team": "AWAY"
+      },
+      {
+        "id": "evt-0355",
+        "matchId": "m-2026-10-17",
+        "minute": 38,
+        "type": "FOUL",
+        "team": "HOME",
+        "playerId": "p-6"
+      },
+      {
+        "id": "evt-0356",
+        "matchId": "m-2026-10-17",
+        "minute": 40,
+        "type": "PERIOD_END"
+      }
+    ]
+  },
+  {
+    "id": "m-2026-10-10",
+    "date": "2026-10-10",
+    "opponent": "ES Collines",
+    "playersPerTeam": 8,
+    "teamScore": 3,
+    "opponentScore": 2,
+    "events": [
+      {
+        "id": "evt-0300",
+        "matchId": "m-2026-10-10",
+        "minute": 0,
+        "type": "PERIOD_START"
+      },
+      {
+        "id": "evt-0301",
+        "matchId": "m-2026-10-10",
+        "minute": 4,
+        "type": "GOAL",
+        "team": "HOME",
+        "playerId": "p-8"
+      },
+      {
+        "id": "evt-0302",
+        "matchId": "m-2026-10-10",
+        "minute": 9,
+        "type": "OPPONENT_GOAL",
+        "team": "AWAY"
+      },
+      {
+        "id": "evt-0303",
+        "matchId": "m-2026-10-10",
+        "minute": 12,
+        "type": "FOUL",
+        "team": "HOME",
+        "playerId": "p-3"
+      },
+      {
+        "id": "evt-0304",
+        "matchId": "m-2026-10-10",
+        "minute": 15,
+        "type": "GOAL",
+        "team": "HOME",
+        "playerId": "p-7",
+        "comment": "Reprise de volée"
+      },
+      {
+        "id": "evt-0305",
+        "matchId": "m-2026-10-10",
+        "minute": 20,
+        "type": "PERIOD_END"
+      },
+      {
+        "id": "evt-0306",
+        "matchId": "m-2026-10-10",
+        "minute": 20,
+        "type": "PERIOD_START"
+      },
+      {
+        "id": "evt-0307",
+        "matchId": "m-2026-10-10",
+        "minute": 22,
+        "type": "SUBSTITUTION",
+        "team": "HOME",
+        "playerId": "p-11",
+        "comment": "Remplace Adam"
+      },
+      {
+        "id": "evt-0308",
+        "matchId": "m-2026-10-10",
+        "minute": 25,
+        "type": "OPPONENT_GOAL",
+        "team": "AWAY",
+        "comment": "Penalty"
+      },
+      {
+        "id": "evt-0309",
+        "matchId": "m-2026-10-10",
+        "minute": 27,
+        "type": "FOUL",
+        "team": "AWAY"
+      },
+      {
+        "id": "evt-0310",
+        "matchId": "m-2026-10-10",
+        "minute": 29,
+        "type": "SUBSTITUTION",
+        "team": "HOME",
+        "playerId": "p-6",
+        "comment": "Remplace Jade"
+      },
+      {
+        "id": "evt-0311",
+        "matchId": "m-2026-10-10",
+        "minute": 33,
+        "type": "GOAL",
+        "team": "HOME",
+        "playerId": "p-10"
+      },
+      {
+        "id": "evt-0312",
+        "matchId": "m-2026-10-10",
+        "minute": 36,
+        "type": "INJURY",
+        "team": "AWAY",
+        "comment": "Joueur adverse soigné"
+      },
+      {
+        "id": "evt-0313",
+        "matchId": "m-2026-10-10",
+        "minute": 38,
+        "type": "FOUL",
+        "team": "HOME",
+        "playerId": "p-9"
+      },
+      {
+        "id": "evt-0314",
+        "matchId": "m-2026-10-10",
+        "minute": 40,
+        "type": "PERIOD_END"
+      }
+    ]
+  }
+]
