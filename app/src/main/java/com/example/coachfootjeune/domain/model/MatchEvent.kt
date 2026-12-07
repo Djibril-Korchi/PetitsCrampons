@@ -1,9 +1,11 @@
 package com.example.coachfootjeune.domain.model
 
 data class MatchEvent(
-    val id: Long = 0,
+    val id: String,
+    val matchId: String,
     val minute: Int,
     val type: EventType,
-    val joueurId: Long? = null,
+    val equipe: Equipe? = null,
+    val joueurId: String? = null,
     val commentaire: String? = null,
 )

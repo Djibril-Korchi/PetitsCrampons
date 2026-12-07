@@ -3,8 +3,8 @@ package com.example.coachfootjeune.domain.model
 import java.time.LocalDate
 
 data class Match(
-    val id: Long = 0,
-    val date: LocalDate = LocalDate.now(),
+    val id: String,
+    val date: LocalDate,
     val adversaire: String,
     val format: MatchFormat = MatchFormat.A_HUIT,
     val scoreEquipe: Int = 0,
