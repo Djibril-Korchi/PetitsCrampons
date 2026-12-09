@@ -2,15 +2,203 @@ package com.example.coachfootjeune.ui.match
 
 import com.example.coachfootjeune.domain.model.Equipe
 import com.example.coachfootjeune.domain.model.MatchFormat
+import com.example.coachfootjeune.testing.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class MatchViewModelTest {
 
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private var maintenant = 0L
+
     private fun createViewModel(format: MatchFormat = MatchFormat.A_CINQ) =
-        MatchViewModel(joueurs = joueursMatchExemple, adversaire = "FC Voisins", format = format)
+        MatchViewModel(
+            joueurs = joueursMatchExemple,
+            adversaire = "FC Voisins",
+            format = format,
+            horloge = { maintenant },
+        )
+
+    private fun tick() {
+        mainDispatcherRule.dispatcher.scheduler.advanceTimeBy(MatchViewModel.INTERVALLE_RAFRAICHISSEMENT_MS)
+        mainDispatcherRule.dispatcher.scheduler.runCurrent()
+    }
+
+    private fun avancer(ms: Long) {
+        maintenant += ms
+        tick()
+    }
+
+    @Test
+    fun `demarrer_paused_startsChrono`() {
+        val viewModel = createViewModel()
+
+        viewModel.demarrer()
+
+        assertFalse(viewModel.uiState.value.enPause)
+    }
+
+    @Test
+    fun `tick_running_updatesElapsedTimeFromClock`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+
+        avancer(3_000)
+
+        assertEquals(3_000L, viewModel.uiState.value.tempsEcouleMs)
+    }
+
+    @Test
+    fun `tick_clockJumpsAhead_elapsedFollowsClockNotTickCount`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+
+        avancer(90_000)
+
+        assertEquals(90_000L, viewModel.uiState.value.tempsEcouleMs)
+    }
+
+    @Test
+    fun `demarrer_alreadyRunning_doesNotResetStartTime`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        maintenant = 5_000
+
+        viewModel.demarrer()
+        avancer(5_000)
+
+        assertEquals(10_000L, viewModel.uiState.value.tempsEcouleMs)
+    }
+
+    @Test
+    fun `mettreEnPause_running_freezesElapsedTime`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        maintenant = 4_000
+
+        viewModel.mettreEnPause()
+        avancer(6_000)
+
+        assertTrue(viewModel.uiState.value.enPause)
+        assertEquals(4_000L, viewModel.uiState.value.tempsEcouleMs)
+    }
+
+    @Test
+    fun `mettreEnPause_notStarted_keepsZero`() {
+        val viewModel = createViewModel()
+
+        viewModel.mettreEnPause()
+
+        assertTrue(viewModel.uiState.value.enPause)
+        assertEquals(0L, viewModel.uiState.value.tempsEcouleMs)
+    }
+
+    @Test
+    fun `demarrer_afterPause_resumesFromFrozenTime`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        maintenant = 4_000
+        viewModel.mettreEnPause()
+        maintenant = 10_000
+
+        viewModel.demarrer()
+        avancer(3_000)
+
+        assertFalse(viewModel.uiState.value.enPause)
+        assertEquals(7_000L, viewModel.uiState.value.tempsEcouleMs)
+    }
+
+    @Test
+    fun `tick_periodDurationReached_stopsAtDurationAndPauses`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+
+        avancer(11 * 60_000L)
+
+        val state = viewModel.uiState.value
+        assertEquals(state.dureePeriodeMs, state.tempsEcouleMs)
+        assertTrue(state.enPause)
+        assertTrue(state.periodeTerminee)
+        assertFalse(state.matchTermine)
+    }
+
+    @Test
+    fun `demarrer_periodFinished_ignored`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        avancer(10 * 60_000L)
+
+        viewModel.demarrer()
+
+        assertTrue(viewModel.uiState.value.enPause)
+    }
+
+    @Test
+    fun `periodeSuivante_running_resetsTimeAndPauses`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        avancer(5_000)
+
+        viewModel.periodeSuivante()
+        avancer(4_000)
+
+        val state = viewModel.uiState.value
+        assertEquals(2, state.periode)
+        assertEquals(0L, state.tempsEcouleMs)
+        assertTrue(state.enPause)
+    }
+
+    @Test
+    fun `periodeSuivante_lastPeriod_ignored`() {
+        val viewModel = createViewModel()
+        viewModel.periodeSuivante()
+
+        viewModel.periodeSuivante()
+
+        assertEquals(2, viewModel.uiState.value.periode)
+    }
+
+    @Test
+    fun `matchTermine_lastPeriodFinished_true`() {
+        val viewModel = createViewModel()
+        viewModel.periodeSuivante()
+        viewModel.demarrer()
+
+        avancer(10 * 60_000L)
+
+        assertTrue(viewModel.uiState.value.matchTermine)
+    }
+
+    @Test
+    fun `ajouterBut_afterTwoMinutesThirty_recordsThirdMinute`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        maintenant = 150_000
+
+        viewModel.ajouterButNous()
+
+        assertEquals(3, viewModel.uiState.value.buts.single().minute)
+    }
+
+    @Test
+    fun `ajouterBut_secondPeriod_recordsMinuteSinceKickOff`() {
+        val viewModel = createViewModel()
+        viewModel.periodeSuivante()
+        viewModel.demarrer()
+        maintenant = 210_000
+
+        viewModel.ajouterButAdversaire()
+
+        assertEquals(14, viewModel.uiState.value.buts.single().minute)
+    }
 
     @Test
     fun `init_aCinq_splitsPlayersBetweenFieldAndBench`() {

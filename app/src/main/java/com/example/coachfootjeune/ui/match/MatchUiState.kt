@@ -31,4 +31,10 @@ data class MatchUiState(
 
     val scoreAdversaire: Int
         get() = buts.count { it.equipe == Equipe.ADVERSAIRE }
+
+    val periodeTerminee: Boolean
+        get() = tempsEcouleMs >= dureePeriodeMs
+
+    val matchTermine: Boolean
+        get() = periode >= nombrePeriodes && periodeTerminee
 }

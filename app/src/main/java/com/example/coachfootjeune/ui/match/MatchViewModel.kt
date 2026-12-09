@@ -1,19 +1,25 @@
 package com.example.coachfootjeune.ui.match
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.coachfootjeune.domain.model.Equipe
 import com.example.coachfootjeune.domain.model.MatchFormat
 import com.example.coachfootjeune.domain.model.Player
 import com.example.coachfootjeune.domain.model.Poste
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class MatchViewModel(
     joueurs: List<Player> = joueursMatchExemple,
     adversaire: String = ADVERSAIRE_EXEMPLE,
     format: MatchFormat = MatchFormat.A_CINQ,
+    private val horloge: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -25,6 +31,36 @@ class MatchViewModel(
         ),
     )
     val uiState: StateFlow<MatchUiState> = _uiState.asStateFlow()
+
+    private var tempsCumuleMs = 0L
+    private var debutCourantMs: Long? = null
+    private var ticker: Job? = null
+
+    fun demarrer() {
+        val state = _uiState.value
+        if (!state.enPause || state.periodeTerminee) return
+        debutCourantMs = horloge()
+        _uiState.update { it.copy(enPause = false) }
+        ticker?.cancel()
+        ticker = viewModelScope.launch {
+            while (true) {
+                delay(INTERVALLE_RAFRAICHISSEMENT_MS)
+                rafraichirTemps()
+            }
+        }
+    }
+
+    fun mettreEnPause() {
+        if (_uiState.value.enPause) return
+        figerTemps(tempsEcouleActuel())
+    }
+
+    fun periodeSuivante() {
+        if (_uiState.value.periode >= _uiState.value.nombrePeriodes) return
+        arreterChrono()
+        tempsCumuleMs = 0L
+        _uiState.update { it.copy(periode = it.periode + 1, tempsEcouleMs = 0L, enPause = true) }
+    }
 
     fun ajouterButNous() = ajouterBut(Equipe.NOUS)
 
@@ -46,15 +82,46 @@ class MatchViewModel(
     }
 
     private fun ajouterBut(equipe: Equipe) {
-        _uiState.update { state ->
-            state.copy(buts = state.buts + But(equipe = equipe, minute = minuteCourante(state)))
+        val minute = minuteCourante()
+        _uiState.update { it.copy(buts = it.buts + But(equipe = equipe, minute = minute)) }
+    }
+
+    private fun rafraichirTemps() {
+        val temps = tempsEcouleActuel()
+        if (temps >= _uiState.value.dureePeriodeMs) {
+            figerTemps(temps)
+        } else {
+            _uiState.update { it.copy(tempsEcouleMs = temps) }
         }
     }
 
-    private fun minuteCourante(state: MatchUiState): Int = (state.tempsEcouleMs / 60_000L).toInt() + 1
+    private fun figerTemps(temps: Long) {
+        arreterChrono()
+        tempsCumuleMs = temps
+        _uiState.update { it.copy(tempsEcouleMs = temps, enPause = true) }
+    }
+
+    private fun arreterChrono() {
+        ticker?.cancel()
+        ticker = null
+        debutCourantMs = null
+    }
+
+    private fun tempsEcouleActuel(): Long {
+        val enCours = debutCourantMs?.let { horloge() - it } ?: 0L
+        return (tempsCumuleMs + enCours).coerceAtMost(_uiState.value.dureePeriodeMs)
+    }
+
+    private fun minuteCourante(): Int {
+        val state = _uiState.value
+        val tempsTotalMs = (state.periode - 1) * state.dureePeriodeMs + tempsEcouleActuel()
+        return ((tempsTotalMs - 1).coerceAtLeast(0L) / MINUTE_MS).toInt() + 1
+    }
 
     companion object {
         const val ADVERSAIRE_EXEMPLE = "FC Voisins"
+        const val INTERVALLE_RAFRAICHISSEMENT_MS = 250L
+        private const val MINUTE_MS = 60_000L
     }
 }
 
