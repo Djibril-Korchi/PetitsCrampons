@@ -149,6 +149,69 @@ class MatchViewModel(
         }
     }
 
+    fun terminerMatch() {
+        if (_uiState.value.ecran != EcranMatch.EN_COURS) return
+        val temps = tempsEcouleActuel()
+        arreterChrono()
+        tempsCumuleMs = temps
+        _uiState.update {
+            it.copy(
+                tempsEcouleMs = temps,
+                enPause = true,
+                alerteRotation = false,
+                signalRotationEnAttente = false,
+                joueurSortantId = null,
+                ecran = EcranMatch.BILAN_MATCH,
+                resultats = it.resultats + ResultatMatch(
+                    numeroMatch = it.numeroMatch,
+                    adversaire = it.adversaire,
+                    buts = it.buts,
+                    changements = it.changements,
+                ),
+            )
+        }
+    }
+
+    fun matchSuivant(adversaire: String) {
+        if (_uiState.value.ecran != EcranMatch.BILAN_MATCH) return
+        tempsCumuleMs = 0L
+        prochaineRotationMs = _uiState.value.intervalleRotationMs
+        _uiState.update {
+            it.copy(
+                adversaire = adversaire.trim(),
+                numeroMatch = it.numeroMatch + 1,
+                periode = 1,
+                tempsEcouleMs = 0L,
+                enPause = true,
+                rotationRestanteMs = it.intervalleRotationMs,
+                buts = emptyList(),
+                changements = emptyList(),
+                ecran = EcranMatch.EN_COURS,
+            )
+        }
+    }
+
+    fun terminerPlateau() {
+        _uiState.update { if (it.ecran == EcranMatch.BILAN_MATCH) it.copy(ecran = EcranMatch.BILAN_PLATEAU) else it }
+    }
+
+    fun nouveauPlateau() {
+        if (_uiState.value.ecran != EcranMatch.BILAN_PLATEAU) return
+        tempsCumuleMs = 0L
+        prochaineRotationMs = _uiState.value.intervalleRotationMs
+        _uiState.update {
+            MatchUiState(
+                format = it.format,
+                nombrePeriodes = it.nombrePeriodes,
+                dureePeriodeMs = it.dureePeriodeMs,
+                intervalleRotationMs = it.intervalleRotationMs,
+                rotationRestanteMs = it.intervalleRotationMs,
+                terrain = it.terrain,
+                banc = it.banc,
+            )
+        }
+    }
+
     fun annulerDernierBut() {
         _uiState.update { it.copy(buts = it.buts.dropLast(1)) }
     }

@@ -25,7 +25,9 @@
     <string name="match_pause">Pause</string>
     <string name="match_reprendre">Reprendre</string>
     <string name="match_periode_suivante">Période suivante</string>
-    <string name="match_termine">Match terminé</string>
+    <string name="match_voir_bilan">Voir le bilan</string>
+    <string name="match_terminer">Terminer le match</string>
+    <string name="match_adversaire_inconnu">Adversaire</string>
     <string name="match_nous">Nous</string>
     <string name="match_eux">Eux</string>
     <string name="match_score">%1$d – %2$d</string>
@@ -50,4 +52,32 @@
     <string name="match_faire_entrer_sous_titre">Le coach choisit qui entre</string>
     <string name="match_sort">Sort : %1$s (n° %2$d)</string>
     <string name="match_banc_vide">Aucun remplaçant sur le banc</string>
+    <string name="bilan_match_titre">Fin du match %d</string>
+    <string name="bilan_plateau_titre">Fin du plateau</string>
+    <plurals name="bilan_nombre_matchs">
+        <item quantity="one">%d match</item>
+        <item quantity="other">%d matchs</item>
+    </plurals>
+    <plurals name="bilan_nombre_enfants">
+        <item quantity="one">%d enfant</item>
+        <item quantity="other">%d enfants</item>
+    </plurals>
+    <string name="bilan_separateur">%1$s · %2$s</string>
+    <string name="bilan_resultats">Résultats</string>
+    <string name="bilan_resultat_match">Match %1$d · %2$s</string>
+    <string name="bilan_buteurs">Buteurs</string>
+    <string name="bilan_buteur">%1$s ×%2$d</string>
+    <string name="bilan_aucun_buteur">Aucun buteur renseigné</string>
+    <plurals name="bilan_changements">
+        <item quantity="one">Changements · %d au total</item>
+        <item quantity="other">Changements · %d au total</item>
+    </plurals>
+    <string name="bilan_aucun_changement">Aucun changement</string>
+    <string name="bilan_changement_joueurs">%1$s ↔ %2$s</string>
+    <string name="bilan_changement_minute">%de min</string>
+    <string name="bilan_changement_match_minute">M%1$d · %2$de min</string>
+    <string name="bilan_adversaire_suivant">Adversaire du match suivant</string>
+    <string name="bilan_match_suivant">Match suivant</string>
+    <string name="bilan_terminer_plateau">Terminer le plateau</string>
+    <string name="bilan_terminer">Terminer</string>
 </resources>

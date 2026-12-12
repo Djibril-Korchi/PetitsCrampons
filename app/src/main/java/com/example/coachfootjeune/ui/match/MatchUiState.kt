@@ -17,6 +17,25 @@ data class Changement(
     val numeroMatch: Int,
 )
 
+data class ResultatMatch(
+    val numeroMatch: Int,
+    val adversaire: String,
+    val buts: List<But>,
+    val changements: List<Changement>,
+) {
+    val scoreNous: Int
+        get() = buts.count { it.equipe == Equipe.NOUS }
+
+    val scoreAdversaire: Int
+        get() = buts.count { it.equipe == Equipe.ADVERSAIRE }
+}
+
+enum class EcranMatch {
+    EN_COURS,
+    BILAN_MATCH,
+    BILAN_PLATEAU,
+}
+
 data class MatchUiState(
     val adversaire: String = "",
     val format: MatchFormat = MatchFormat.A_CINQ,
@@ -35,7 +54,12 @@ data class MatchUiState(
     val buts: List<But> = emptyList(),
     val joueurSortantId: Long? = null,
     val changements: List<Changement> = emptyList(),
+    val ecran: EcranMatch = EcranMatch.EN_COURS,
+    val resultats: List<ResultatMatch> = emptyList(),
 ) {
+    val joueurs: List<Player>
+        get() = terrain + banc
+
     val joueurSortant: Player?
         get() = terrain.firstOrNull { it.id == joueurSortantId }
 

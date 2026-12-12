@@ -64,21 +64,39 @@ fun MatchRoute(
         }
     }
 
-    MatchScreen(
-        state = state,
-        onDemarrer = viewModel::demarrer,
-        onPause = viewModel::mettreEnPause,
-        onPeriodeSuivante = viewModel::periodeSuivante,
-        onButNous = viewModel::ajouterButNous,
-        onButAdversaire = viewModel::ajouterButAdversaire,
-        onChoisirButeur = viewModel::choisirButeur,
-        onAnnulerBut = viewModel::annulerDernierBut,
-        onFermerAlerteRotation = viewModel::fermerAlerteRotation,
-        onSelectionnerSortant = viewModel::selectionnerSortant,
-        onFaireEntrer = viewModel::faireEntrer,
-        onAnnulerSelection = viewModel::annulerSelection,
-        modifier = modifier,
-    )
+    when (state.ecran) {
+        EcranMatch.EN_COURS -> MatchScreen(
+            state = state,
+            onDemarrer = viewModel::demarrer,
+            onPause = viewModel::mettreEnPause,
+            onPeriodeSuivante = viewModel::periodeSuivante,
+            onButNous = viewModel::ajouterButNous,
+            onButAdversaire = viewModel::ajouterButAdversaire,
+            onChoisirButeur = viewModel::choisirButeur,
+            onAnnulerBut = viewModel::annulerDernierBut,
+            onFermerAlerteRotation = viewModel::fermerAlerteRotation,
+            onSelectionnerSortant = viewModel::selectionnerSortant,
+            onFaireEntrer = viewModel::faireEntrer,
+            onAnnulerSelection = viewModel::annulerSelection,
+            onTerminerMatch = viewModel::terminerMatch,
+            modifier = modifier,
+        )
+        EcranMatch.BILAN_MATCH -> state.resultats.lastOrNull()?.let { resultat ->
+            BilanMatchScreen(
+                resultat = resultat,
+                joueurs = state.joueurs,
+                onMatchSuivant = viewModel::matchSuivant,
+                onTerminerPlateau = viewModel::terminerPlateau,
+                modifier = modifier,
+            )
+        }
+        EcranMatch.BILAN_PLATEAU -> BilanPlateauScreen(
+            resultats = state.resultats,
+            joueurs = state.joueurs,
+            onTerminer = viewModel::nouveauPlateau,
+            modifier = modifier,
+        )
+    }
 }
 
 @Composable
@@ -95,6 +113,7 @@ fun MatchScreen(
     onSelectionnerSortant: (Long) -> Unit,
     onFaireEntrer: (Long) -> Unit,
     onAnnulerSelection: () -> Unit,
+    onTerminerMatch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -104,7 +123,13 @@ fun MatchScreen(
             .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingSmall),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMedium),
     ) {
-        MatchEntete(state = state, onDemarrer = onDemarrer, onPause = onPause, onPeriodeSuivante = onPeriodeSuivante)
+        MatchEntete(
+            state = state,
+            onDemarrer = onDemarrer,
+            onPause = onPause,
+            onPeriodeSuivante = onPeriodeSuivante,
+            onTerminerMatch = onTerminerMatch,
+        )
         MatchScore(scoreNous = state.scoreNous, scoreAdversaire = state.scoreAdversaire)
         MatchBoutonsBut(
             onButNous = onButNous,
@@ -124,6 +149,13 @@ fun MatchScreen(
         )
         MatchTerrain(terrain = state.terrain, onSelectionnerSortant = onSelectionnerSortant)
         MatchBanc(banc = state.banc)
+        TextButton(
+            onClick = onTerminerMatch,
+            enabled = state.enPause,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .heightIn(min = Dimens.minTouchTarget),
+        ) { Text(stringResource(R.string.match_terminer)) }
     }
     state.joueurSortant?.let { sortant ->
         MatchFeuilleChangement(
@@ -214,6 +246,7 @@ private fun MatchEntete(
     onDemarrer: () -> Unit,
     onPause: () -> Unit,
     onPeriodeSuivante: () -> Unit,
+    onTerminerMatch: () -> Unit,
 ) {
     val periode = if (state.periode == 1) {
         stringResource(R.string.match_periode_premiere)
@@ -228,17 +261,16 @@ private fun MatchEntete(
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = stringResource(R.string.match_contre, state.adversaire),
+                text = stringResource(R.string.match_contre, state.adversaire.ifBlank { stringResource(R.string.match_adversaire_inconnu) }),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         when {
-            state.matchTermine -> Text(
-                text = stringResource(R.string.match_termine),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            state.matchTermine -> Button(
+                onClick = onTerminerMatch,
+                modifier = Modifier.heightIn(min = Dimens.minTouchTarget),
+            ) { Text(stringResource(R.string.match_voir_bilan)) }
             state.periodeTerminee -> TextButton(
                 onClick = onPeriodeSuivante,
                 modifier = Modifier.heightIn(min = Dimens.minTouchTarget),
@@ -437,6 +469,7 @@ private fun MatchScreenPreview() {
             onSelectionnerSortant = {},
             onFaireEntrer = {},
             onAnnulerSelection = {},
+            onTerminerMatch = {},
         )
     }
 }
@@ -466,6 +499,7 @@ private fun MatchScreenAlertePreview() {
             onSelectionnerSortant = {},
             onFaireEntrer = {},
             onAnnulerSelection = {},
+            onTerminerMatch = {},
         )
     }
 }

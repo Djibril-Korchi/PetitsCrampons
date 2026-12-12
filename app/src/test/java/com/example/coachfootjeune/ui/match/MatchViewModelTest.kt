@@ -572,4 +572,152 @@ class MatchViewModelTest {
 
         assertEquals(9L, viewModel.uiState.value.buts.single().buteurId)
     }
+
+    @Test
+    fun `terminerMatch_running_stopsChronoAndShowsMatchSummary`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        maintenant = 90_000
+        viewModel.ajouterButNous()
+        viewModel.selectionnerSortant(7)
+        viewModel.faireEntrer(9)
+
+        viewModel.terminerMatch()
+        avancer(60_000)
+
+        val state = viewModel.uiState.value
+        assertEquals(EcranMatch.BILAN_MATCH, state.ecran)
+        assertTrue(state.enPause)
+        assertEquals(90_000L, state.tempsEcouleMs)
+        val resultat = state.resultats.single()
+        assertEquals(1, resultat.numeroMatch)
+        assertEquals("FC Voisins", resultat.adversaire)
+        assertEquals(1, resultat.scoreNous)
+        assertEquals(1, resultat.changements.size)
+    }
+
+    @Test
+    fun `terminerMatch_rotationAlertActive_clearsAlert`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        avancer(5 * 60_000L)
+
+        viewModel.terminerMatch()
+
+        assertFalse(viewModel.uiState.value.alerteRotation)
+        assertFalse(viewModel.uiState.value.signalRotationEnAttente)
+    }
+
+    @Test
+    fun `terminerMatch_alreadyInSummary_ignored`() {
+        val viewModel = createViewModel()
+        viewModel.terminerMatch()
+
+        viewModel.terminerMatch()
+
+        assertEquals(1, viewModel.uiState.value.resultats.size)
+    }
+
+    @Test
+    fun `matchSuivant_fromSummary_startsFreshMatchKeepingLineUp`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        viewModel.periodeSuivante()
+        viewModel.selectionnerSortant(7)
+        viewModel.faireEntrer(9)
+        viewModel.ajouterButAdversaire()
+        viewModel.terminerMatch()
+        val terrainAvant = viewModel.uiState.value.terrain
+
+        viewModel.matchSuivant("  AS Plaine ")
+
+        val state = viewModel.uiState.value
+        assertEquals(EcranMatch.EN_COURS, state.ecran)
+        assertEquals(2, state.numeroMatch)
+        assertEquals("AS Plaine", state.adversaire)
+        assertEquals(1, state.periode)
+        assertEquals(0L, state.tempsEcouleMs)
+        assertTrue(state.enPause)
+        assertTrue(state.buts.isEmpty())
+        assertTrue(state.changements.isEmpty())
+        assertEquals(terrainAvant, state.terrain)
+        assertEquals(state.intervalleRotationMs, state.rotationRestanteMs)
+        assertEquals(1, state.resultats.size)
+    }
+
+    @Test
+    fun `matchSuivant_newMatch_chronoStartsFromZero`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        maintenant = 120_000
+        viewModel.terminerMatch()
+        viewModel.matchSuivant("AS Plaine")
+
+        viewModel.demarrer()
+        avancer(30_000)
+
+        assertEquals(30_000L, viewModel.uiState.value.tempsEcouleMs)
+    }
+
+    @Test
+    fun `matchSuivant_duringMatch_ignored`() {
+        val viewModel = createViewModel()
+
+        viewModel.matchSuivant("AS Plaine")
+
+        assertEquals(1, viewModel.uiState.value.numeroMatch)
+        assertEquals("FC Voisins", viewModel.uiState.value.adversaire)
+    }
+
+    @Test
+    fun `terminerPlateau_fromSummary_showsTournamentSummary`() {
+        val viewModel = createViewModel()
+        viewModel.terminerMatch()
+        viewModel.matchSuivant("AS Plaine")
+        viewModel.terminerMatch()
+
+        viewModel.terminerPlateau()
+
+        val state = viewModel.uiState.value
+        assertEquals(EcranMatch.BILAN_PLATEAU, state.ecran)
+        assertEquals(listOf("FC Voisins", "AS Plaine"), state.resultats.map { it.adversaire })
+    }
+
+    @Test
+    fun `terminerPlateau_duringMatch_ignored`() {
+        val viewModel = createViewModel()
+
+        viewModel.terminerPlateau()
+
+        assertEquals(EcranMatch.EN_COURS, viewModel.uiState.value.ecran)
+    }
+
+    @Test
+    fun `nouveauPlateau_fromTournamentSummary_resetsResultsKeepsPlayers`() {
+        val viewModel = createViewModel()
+        viewModel.selectionnerSortant(7)
+        viewModel.faireEntrer(9)
+        viewModel.terminerMatch()
+        viewModel.terminerPlateau()
+        val terrainAvant = viewModel.uiState.value.terrain
+
+        viewModel.nouveauPlateau()
+
+        val state = viewModel.uiState.value
+        assertEquals(EcranMatch.EN_COURS, state.ecran)
+        assertEquals(1, state.numeroMatch)
+        assertTrue(state.resultats.isEmpty())
+        assertEquals(terrainAvant, state.terrain)
+    }
+
+    @Test
+    fun `nouveauPlateau_notInTournamentSummary_ignored`() {
+        val viewModel = createViewModel()
+        viewModel.terminerMatch()
+
+        viewModel.nouveauPlateau()
+
+        assertEquals(EcranMatch.BILAN_MATCH, viewModel.uiState.value.ecran)
+        assertEquals(1, viewModel.uiState.value.resultats.size)
+    }
 }
