@@ -47,28 +47,6 @@ fun PetitCramponApp() {
         }
         composable(Destinations.EFFECTIF) {
             HomeScreen(ongletSelectionne = OngletAccueil.EFFECTIF, onSelectOnglet = selectOnglet) {
-                val viewModel: PlayerViewModel = viewModel()
-                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-                PlayersScreen(
-                    joueurs = uiState.joueursActifs,
-                    nombrePresents = uiState.joueursPresents.size,
-                    onChangerPresence = viewModel::changerPresence,
-                )
-            }
-        }
-        composable(Destinations.MATCH) {
-            HomeScreen(ongletSelectionne = OngletAccueil.MATCH, onSelectOnglet = selectOnglet) {
-                MatchScreen()
-            }
-        }
-        composable(Destinations.HISTORIQUE) {
-            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet) {
-                HistoryRoute(onOpenMatch = { matchId -> navController.navigate(Destinations.detailMatch(matchId)) })
-            }
-        }
-        composable(Destinations.EFFECTIF) {
-            HomeScreen(ongletSelectionne = OngletAccueil.EFFECTIF, onSelectOnglet = selectOnglet) {
                 PlayersScreen(
                     joueurs = playerState.joueursActifs,
                     nombrePresents = playerState.joueursPresents.size,
