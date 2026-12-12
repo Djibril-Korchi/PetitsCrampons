@@ -116,6 +116,39 @@ class MatchViewModel(
         }
     }
 
+    fun selectionnerSortant(joueurId: Long) {
+        _uiState.update { state ->
+            if (state.terrain.any { it.id == joueurId }) state.copy(joueurSortantId = joueurId) else state
+        }
+    }
+
+    fun annulerSelection() {
+        _uiState.update { it.copy(joueurSortantId = null) }
+    }
+
+    fun faireEntrer(entrantId: Long) {
+        val minute = minuteCourante()
+        _uiState.update { state ->
+            val sortant = state.joueurSortant
+            val entrant = state.banc.firstOrNull { it.id == entrantId }
+            if (sortant == null || entrant == null) {
+                state
+            } else {
+                state.copy(
+                    terrain = state.terrain.map { if (it.id == sortant.id) entrant else it },
+                    banc = state.banc.map { if (it.id == entrant.id) sortant else it },
+                    joueurSortantId = null,
+                    changements = state.changements + Changement(
+                        sortant = sortant,
+                        entrant = entrant,
+                        minute = minute,
+                        numeroMatch = state.numeroMatch,
+                    ),
+                )
+            }
+        }
+    }
+
     fun annulerDernierBut() {
         _uiState.update { it.copy(buts = it.buts.dropLast(1)) }
     }

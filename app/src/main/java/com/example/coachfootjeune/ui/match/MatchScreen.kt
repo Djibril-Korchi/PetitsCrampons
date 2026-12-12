@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -72,6 +74,9 @@ fun MatchRoute(
         onChoisirButeur = viewModel::choisirButeur,
         onAnnulerBut = viewModel::annulerDernierBut,
         onFermerAlerteRotation = viewModel::fermerAlerteRotation,
+        onSelectionnerSortant = viewModel::selectionnerSortant,
+        onFaireEntrer = viewModel::faireEntrer,
+        onAnnulerSelection = viewModel::annulerSelection,
         modifier = modifier,
     )
 }
@@ -87,6 +92,9 @@ fun MatchScreen(
     onChoisirButeur: (Long) -> Unit,
     onAnnulerBut: () -> Unit,
     onFermerAlerteRotation: () -> Unit,
+    onSelectionnerSortant: (Long) -> Unit,
+    onFaireEntrer: (Long) -> Unit,
+    onAnnulerSelection: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -114,7 +122,89 @@ fun MatchScreen(
             rotationRestanteMs = state.rotationRestanteMs,
             onFermerAlerte = onFermerAlerteRotation,
         )
+        MatchTerrain(terrain = state.terrain, onSelectionnerSortant = onSelectionnerSortant)
         MatchBanc(banc = state.banc)
+    }
+    state.joueurSortant?.let { sortant ->
+        MatchFeuilleChangement(
+            sortant = sortant,
+            banc = state.banc,
+            onFaireEntrer = onFaireEntrer,
+            onFermer = onAnnulerSelection,
+        )
+    }
+}
+
+@Composable
+private fun MatchTerrain(terrain: List<Player>, onSelectionnerSortant: (Long) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
+        Text(
+            text = stringResource(R.string.match_terrain),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
+        ) {
+            terrain.forEach { joueur ->
+                val description = stringResource(R.string.match_faire_sortir, joueur.prenom, joueur.numeroMaillot)
+                OutlinedButton(
+                    onClick = { onSelectionnerSortant(joueur.id) },
+                    modifier = Modifier
+                        .heightIn(min = Dimens.minTouchTarget)
+                        .semantics { contentDescription = description },
+                ) { Text(joueur.prenom) }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MatchFeuilleChangement(
+    sortant: Player,
+    banc: List<Player>,
+    onFaireEntrer: (Long) -> Unit,
+    onFermer: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onFermer) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.spacingLarge)
+                .padding(bottom = Dimens.spacingLarge),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
+        ) {
+            Text(
+                text = stringResource(R.string.match_faire_entrer),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(R.string.match_faire_entrer_sous_titre),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (banc.isEmpty()) {
+                Text(stringResource(R.string.match_banc_vide), style = MaterialTheme.typography.bodyLarge)
+            }
+            banc.forEach { joueur ->
+                OutlinedButton(
+                    onClick = { onFaireEntrer(joueur.id) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimens.minTouchTarget),
+                ) {
+                    Text(joueur.prenom, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.match_numero, joueur.numeroMaillot))
+                }
+            }
+            Text(
+                text = stringResource(R.string.match_sort, sortant.prenom, sortant.numeroMaillot),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
     }
 }
 
@@ -344,6 +434,9 @@ private fun MatchScreenPreview() {
             onChoisirButeur = {},
             onAnnulerBut = {},
             onFermerAlerteRotation = {},
+            onSelectionnerSortant = {},
+            onFaireEntrer = {},
+            onAnnulerSelection = {},
         )
     }
 }
@@ -370,6 +463,9 @@ private fun MatchScreenAlertePreview() {
             onChoisirButeur = {},
             onAnnulerBut = {},
             onFermerAlerteRotation = {},
+            onSelectionnerSortant = {},
+            onFaireEntrer = {},
+            onAnnulerSelection = {},
         )
     }
 }

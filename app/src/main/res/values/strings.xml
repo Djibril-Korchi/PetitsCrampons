@@ -44,4 +44,10 @@
         <item quantity="other">Banc · %d remplaçants</item>
     </plurals>
     <string name="match_numero">n° %d</string>
+    <string name="match_terrain">Sur le terrain · toucher pour faire sortir</string>
+    <string name="match_faire_sortir">Faire sortir %1$s, n° %2$d</string>
+    <string name="match_faire_entrer">Faire entrer</string>
+    <string name="match_faire_entrer_sous_titre">Le coach choisit qui entre</string>
+    <string name="match_sort">Sort : %1$s (n° %2$d)</string>
+    <string name="match_banc_vide">Aucun remplaçant sur le banc</string>
 </resources>

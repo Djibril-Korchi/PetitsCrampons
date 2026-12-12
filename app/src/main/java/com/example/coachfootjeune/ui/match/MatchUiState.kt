@@ -10,6 +10,13 @@ data class But(
     val buteurId: Long? = null,
 )
 
+data class Changement(
+    val sortant: Player,
+    val entrant: Player,
+    val minute: Int,
+    val numeroMatch: Int,
+)
+
 data class MatchUiState(
     val adversaire: String = "",
     val format: MatchFormat = MatchFormat.A_CINQ,
@@ -26,7 +33,12 @@ data class MatchUiState(
     val terrain: List<Player> = emptyList(),
     val banc: List<Player> = emptyList(),
     val buts: List<But> = emptyList(),
+    val joueurSortantId: Long? = null,
+    val changements: List<Changement> = emptyList(),
 ) {
+    val joueurSortant: Player?
+        get() = terrain.firstOrNull { it.id == joueurSortantId }
+
     val scoreNous: Int
         get() = buts.count { it.equipe == Equipe.NOUS }
 

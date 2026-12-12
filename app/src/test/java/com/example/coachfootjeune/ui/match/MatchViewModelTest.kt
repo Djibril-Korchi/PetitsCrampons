@@ -464,4 +464,112 @@ class MatchViewModelTest {
 
         assertEquals(5 * 60_000L, viewModel.uiState.value.intervalleRotationMs)
     }
+
+    @Test
+    fun `selectionnerSortant_playerOnField_selectsPlayer`() {
+        val viewModel = createViewModel()
+
+        viewModel.selectionnerSortant(7)
+
+        assertEquals("Léo", viewModel.uiState.value.joueurSortant?.prenom)
+    }
+
+    @Test
+    fun `selectionnerSortant_playerOnBench_ignored`() {
+        val viewModel = createViewModel()
+
+        viewModel.selectionnerSortant(9)
+
+        assertNull(viewModel.uiState.value.joueurSortantId)
+    }
+
+    @Test
+    fun `annulerSelection_clearsSelectedPlayer`() {
+        val viewModel = createViewModel()
+        viewModel.selectionnerSortant(7)
+
+        viewModel.annulerSelection()
+
+        assertNull(viewModel.uiState.value.joueurSortant)
+        assertTrue(viewModel.uiState.value.changements.isEmpty())
+    }
+
+    @Test
+    fun `faireEntrer_afterSelection_swapsPlayersInPlace`() {
+        val viewModel = createViewModel()
+        viewModel.selectionnerSortant(7)
+
+        viewModel.faireEntrer(9)
+
+        val state = viewModel.uiState.value
+        assertEquals(listOf("Yanis", "Lina", "Adam", "Sami", "Inès"), state.terrain.map { it.prenom })
+        assertEquals(listOf("Léo", "Tom", "Jade", "Ilyès"), state.banc.map { it.prenom })
+        assertNull(state.joueurSortantId)
+    }
+
+    @Test
+    fun `faireEntrer_afterSelection_recordsSubstitution`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        maintenant = 4 * 60_000L + 30_000L
+        viewModel.selectionnerSortant(7)
+
+        viewModel.faireEntrer(9)
+
+        val changement = viewModel.uiState.value.changements.single()
+        assertEquals("Léo", changement.sortant.prenom)
+        assertEquals("Sami", changement.entrant.prenom)
+        assertEquals(5, changement.minute)
+        assertEquals(1, changement.numeroMatch)
+    }
+
+    @Test
+    fun `faireEntrer_noSelection_ignored`() {
+        val viewModel = createViewModel()
+
+        viewModel.faireEntrer(9)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.changements.isEmpty())
+        assertTrue(state.banc.any { it.id == 9L })
+    }
+
+    @Test
+    fun `faireEntrer_playerNotOnBench_ignored`() {
+        val viewModel = createViewModel()
+        viewModel.selectionnerSortant(7)
+
+        viewModel.faireEntrer(10)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.changements.isEmpty())
+        assertEquals(7L, state.joueurSortantId)
+    }
+
+    @Test
+    fun `faireEntrer_playerComesBack_canReenterLater`() {
+        val viewModel = createViewModel()
+        viewModel.selectionnerSortant(7)
+        viewModel.faireEntrer(9)
+        viewModel.selectionnerSortant(9)
+
+        viewModel.faireEntrer(7)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.terrain.any { it.id == 7L })
+        assertTrue(state.banc.any { it.id == 9L })
+        assertEquals(2, state.changements.size)
+    }
+
+    @Test
+    fun `choisirButeur_substitutedPlayer_allowed`() {
+        val viewModel = createViewModel()
+        viewModel.selectionnerSortant(7)
+        viewModel.faireEntrer(9)
+        viewModel.ajouterButNous()
+
+        viewModel.choisirButeur(9)
+
+        assertEquals(9L, viewModel.uiState.value.buts.single().buteurId)
+    }
 }
