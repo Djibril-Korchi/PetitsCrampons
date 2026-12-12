@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -16,10 +19,14 @@ import com.example.coachfootjeune.ui.history.HistoryRoute
 import com.example.coachfootjeune.ui.home.HomeScreen
 import com.example.coachfootjeune.ui.login.LoginScreen
 import com.example.coachfootjeune.ui.match.MatchScreen
+import com.example.coachfootjeune.ui.players.AddPlayerScreen
+import com.example.coachfootjeune.ui.players.PlayerViewModel
 import com.example.coachfootjeune.ui.players.PlayersScreen
 
 @Composable
 fun PetitCramponApp() {
+    val playerViewModel: PlayerViewModel = viewModel()
+    val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val selectOnglet: (OngletAccueil) -> Unit = { onglet ->
         navController.navigate(onglet.route) {
@@ -40,7 +47,34 @@ fun PetitCramponApp() {
         }
         composable(Destinations.EFFECTIF) {
             HomeScreen(ongletSelectionne = OngletAccueil.EFFECTIF, onSelectOnglet = selectOnglet) {
-                PlayersScreen()
+                val viewModel: PlayerViewModel = viewModel()
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+                PlayersScreen(
+                    joueurs = uiState.joueursActifs,
+                    nombrePresents = uiState.joueursPresents.size,
+                    onChangerPresence = viewModel::changerPresence,
+                )
+            }
+        }
+        composable(Destinations.MATCH) {
+            HomeScreen(ongletSelectionne = OngletAccueil.MATCH, onSelectOnglet = selectOnglet) {
+                MatchScreen()
+            }
+        }
+        composable(Destinations.HISTORIQUE) {
+            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet) {
+                HistoryRoute(onOpenMatch = { matchId -> navController.navigate(Destinations.detailMatch(matchId)) })
+            }
+        }
+        composable(Destinations.EFFECTIF) {
+            HomeScreen(ongletSelectionne = OngletAccueil.EFFECTIF, onSelectOnglet = selectOnglet) {
+                PlayersScreen(
+                    joueurs = playerState.joueursActifs,
+                    nombrePresents = playerState.joueursPresents.size,
+                    onChangerPresence = playerViewModel::changerPresence,
+                    onAjouter = { navController.navigate(Destinations.AJOUT_JOUEUR) },
+                )
             }
         }
         composable(Destinations.MATCH) {
@@ -64,6 +98,15 @@ fun PetitCramponApp() {
                     Text("Détail du match n°$matchId", style = MaterialTheme.typography.headlineMedium)
                 }
             }
+        }
+        composable(Destinations.AJOUT_JOUEUR) {
+            AddPlayerScreen(
+                onAjouter = { prenom, numero, poste, gardien ->
+                    playerViewModel.ajouterJoueur(prenom, numero, poste, gardien)
+                    navController.popBackStack()   // retour à la liste
+                },
+                onRetour = { navController.popBackStack() },
+            )
         }
     }
 }

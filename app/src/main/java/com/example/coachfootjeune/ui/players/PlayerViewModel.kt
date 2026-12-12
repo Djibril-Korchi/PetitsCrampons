@@ -30,11 +30,13 @@ class PlayerViewModel : ViewModel() {
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
 
     fun ajouterJoueur(prenom: String, numeroMaillot: Int, postePrefere: Poste?, estGardien: Boolean) {
+        val prenomTrim = prenom.trim()
+        if (prenomTrim.isEmpty()) return
         _uiState.update { state ->
             val nouvelId = (state.joueurs.maxOfOrNull { it.id } ?: 0) + 1
             val joueur = Player(
                 id = nouvelId,
-                prenom = prenom,
+                prenom = prenomTrim,
                 numeroMaillot = numeroMaillot,
                 postePrefere = postePrefere,
                 estGardien = estGardien,
