@@ -3,6 +3,8 @@ package com.example.coachfootjeune.ui.match
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.coachfootjeune.domain.model.Equipe
 import com.example.coachfootjeune.domain.model.MatchFormat
 import com.example.coachfootjeune.domain.model.Player
@@ -33,6 +35,7 @@ class MatchViewModel(
     val uiState: StateFlow<MatchUiState> = _uiState.asStateFlow()
 
     private var tempsCumuleMs = 0L
+    private var prochaineRotationMs = _uiState.value.intervalleRotationMs
     private var debutCourantMs: Long? = null
     private var ticker: Job? = null
 
@@ -59,7 +62,43 @@ class MatchViewModel(
         if (_uiState.value.periode >= _uiState.value.nombrePeriodes) return
         arreterChrono()
         tempsCumuleMs = 0L
-        _uiState.update { it.copy(periode = it.periode + 1, tempsEcouleMs = 0L, enPause = true) }
+        prochaineRotationMs = _uiState.value.intervalleRotationMs
+        _uiState.update {
+            it.copy(
+                periode = it.periode + 1,
+                tempsEcouleMs = 0L,
+                enPause = true,
+                rotationRestanteMs = it.intervalleRotationMs,
+                alerteRotation = false,
+                signalRotationEnAttente = false,
+            )
+        }
+    }
+
+    fun fermerAlerteRotation() {
+        if (!_uiState.value.alerteRotation) return
+        prochaineRotationMs = tempsEcouleActuel() + _uiState.value.intervalleRotationMs
+        _uiState.update {
+            it.copy(alerteRotation = false, signalRotationEnAttente = false, rotationRestanteMs = it.intervalleRotationMs)
+        }
+    }
+
+    fun signalRotationDeclenche() {
+        _uiState.update { it.copy(signalRotationEnAttente = false) }
+    }
+
+    fun reglerIntervalleRotation(minutes: Int) {
+        if (minutes < 1) return
+        val intervalle = minutes * MINUTE_MS
+        prochaineRotationMs = tempsEcouleActuel() + intervalle
+        _uiState.update {
+            it.copy(
+                intervalleRotationMs = intervalle,
+                rotationRestanteMs = intervalle,
+                alerteRotation = false,
+                signalRotationEnAttente = false,
+            )
+        }
     }
 
     fun ajouterButNous() = ajouterBut(Equipe.NOUS)
@@ -91,14 +130,29 @@ class MatchViewModel(
         if (temps >= _uiState.value.dureePeriodeMs) {
             figerTemps(temps)
         } else {
-            _uiState.update { it.copy(tempsEcouleMs = temps) }
+            _uiState.update { avecTemps(it, temps) }
         }
     }
 
     private fun figerTemps(temps: Long) {
         arreterChrono()
         tempsCumuleMs = temps
-        _uiState.update { it.copy(tempsEcouleMs = temps, enPause = true) }
+        _uiState.update { avecTemps(it, temps).copy(enPause = true) }
+    }
+
+    private fun avecTemps(state: MatchUiState, temps: Long): MatchUiState {
+        if (state.alerteRotation) return state.copy(tempsEcouleMs = temps)
+        val restant = prochaineRotationMs - temps
+        return when {
+            restant > 0 -> state.copy(tempsEcouleMs = temps, rotationRestanteMs = restant)
+            temps >= state.dureePeriodeMs -> state.copy(tempsEcouleMs = temps, rotationRestanteMs = 0L)
+            else -> state.copy(
+                tempsEcouleMs = temps,
+                rotationRestanteMs = 0L,
+                alerteRotation = true,
+                signalRotationEnAttente = true,
+            )
+        }
     }
 
     private fun arreterChrono() {
@@ -122,6 +176,10 @@ class MatchViewModel(
         const val ADVERSAIRE_EXEMPLE = "FC Voisins"
         const val INTERVALLE_RAFRAICHISSEMENT_MS = 250L
         private const val MINUTE_MS = 60_000L
+
+        val Factory = viewModelFactory {
+            initializer { MatchViewModel() }
+        }
     }
 }
 

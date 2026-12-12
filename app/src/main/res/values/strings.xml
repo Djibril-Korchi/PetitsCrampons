@@ -16,4 +16,32 @@
     <string name="history_error_load">Impossible de synchroniser les matchs</string>
     <string name="history_retry">Réessayer</string>
     <string name="history_loading">Chargement des matchs</string>
+
+    <string name="match_titre">Match %1$d · %2$s</string>
+    <string name="match_periode_premiere">1re période</string>
+    <string name="match_periode_suivantes">%de période</string>
+    <string name="match_contre">contre %s</string>
+    <string name="match_demarrer">Démarrer</string>
+    <string name="match_pause">Pause</string>
+    <string name="match_reprendre">Reprendre</string>
+    <string name="match_periode_suivante">Période suivante</string>
+    <string name="match_termine">Match terminé</string>
+    <string name="match_nous">Nous</string>
+    <string name="match_eux">Eux</string>
+    <string name="match_score">%1$d – %2$d</string>
+    <string name="match_score_description">Score : nous %1$d, eux %2$d</string>
+    <string name="match_but_nous">+1 nous</string>
+    <string name="match_but_eux">+1 eux</string>
+    <string name="match_annuler_but">Annuler le dernier but</string>
+    <string name="match_buteur_question">Qui a marqué ?</string>
+    <string name="match_temps_libelle">Temps de match</string>
+    <string name="match_temps_sur">sur %s</string>
+    <string name="match_rotation_dans">Rotation dans %s</string>
+    <string name="match_rotation_alerte">Rotation !</string>
+    <string name="match_rotation_ok">OK</string>
+    <plurals name="match_banc">
+        <item quantity="one">Banc · %d remplaçant</item>
+        <item quantity="other">Banc · %d remplaçants</item>
+    </plurals>
+    <string name="match_numero">n° %d</string>
 </resources>

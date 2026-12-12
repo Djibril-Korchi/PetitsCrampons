@@ -18,7 +18,7 @@ import androidx.navigation.navArgument
 import com.example.coachfootjeune.ui.history.HistoryRoute
 import com.example.coachfootjeune.ui.home.HomeScreen
 import com.example.coachfootjeune.ui.login.LoginScreen
-import com.example.coachfootjeune.ui.match.MatchScreen
+import com.example.coachfootjeune.ui.match.MatchRoute
 import com.example.coachfootjeune.ui.players.AddPlayerScreen
 import com.example.coachfootjeune.ui.players.PlayerViewModel
 import com.example.coachfootjeune.ui.players.PlayersScreen
@@ -57,7 +57,7 @@ fun PetitCramponApp() {
         }
         composable(Destinations.MATCH) {
             HomeScreen(ongletSelectionne = OngletAccueil.MATCH, onSelectOnglet = selectOnglet) {
-                MatchScreen()
+                MatchRoute()
             }
         }
         composable(Destinations.HISTORIQUE) {

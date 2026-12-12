@@ -324,4 +324,144 @@ class MatchViewModelTest {
         assertEquals(0, viewModel.uiState.value.scoreNous)
         assertEquals(0, viewModel.uiState.value.scoreAdversaire)
     }
+
+    @Test
+    fun `tick_running_decrementsRotationCountdown`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+
+        avancer(60_000)
+
+        assertEquals(4 * 60_000L, viewModel.uiState.value.rotationRestanteMs)
+        assertFalse(viewModel.uiState.value.alerteRotation)
+    }
+
+    @Test
+    fun `tick_paused_rotationCountdownFrozen`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        avancer(60_000)
+        viewModel.mettreEnPause()
+
+        avancer(120_000)
+
+        assertEquals(4 * 60_000L, viewModel.uiState.value.rotationRestanteMs)
+    }
+
+    @Test
+    fun `tick_rotationIntervalReached_raisesAlertAndSignal`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+
+        avancer(5 * 60_000L)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.alerteRotation)
+        assertTrue(state.signalRotationEnAttente)
+        assertEquals(0L, state.rotationRestanteMs)
+        assertFalse(state.enPause)
+    }
+
+    @Test
+    fun `signalRotationDeclenche_alertRaised_consumesSignalKeepsAlert`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        avancer(5 * 60_000L)
+
+        viewModel.signalRotationDeclenche()
+
+        assertFalse(viewModel.uiState.value.signalRotationEnAttente)
+        assertTrue(viewModel.uiState.value.alerteRotation)
+    }
+
+    @Test
+    fun `tick_alertNotClosed_signalNotRaisedAgain`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        avancer(5 * 60_000L)
+        viewModel.signalRotationDeclenche()
+
+        avancer(30_000)
+
+        assertFalse(viewModel.uiState.value.signalRotationEnAttente)
+        assertTrue(viewModel.uiState.value.alerteRotation)
+    }
+
+    @Test
+    fun `fermerAlerteRotation_restartsCountdownFromNow`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        avancer(5 * 60_000L + 20_000L)
+
+        viewModel.fermerAlerteRotation()
+        avancer(60_000)
+
+        val state = viewModel.uiState.value
+        assertFalse(state.alerteRotation)
+        assertEquals(4 * 60_000L, state.rotationRestanteMs)
+    }
+
+    @Test
+    fun `fermerAlerteRotation_noAlert_ignored`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        avancer(60_000)
+
+        viewModel.fermerAlerteRotation()
+        avancer(60_000)
+
+        assertEquals(3 * 60_000L, viewModel.uiState.value.rotationRestanteMs)
+    }
+
+    @Test
+    fun `tick_rotationDueAtPeriodEnd_noAlert`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        avancer(5 * 60_000L)
+        viewModel.fermerAlerteRotation()
+
+        avancer(5 * 60_000L)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.periodeTerminee)
+        assertFalse(state.alerteRotation)
+        assertFalse(state.signalRotationEnAttente)
+    }
+
+    @Test
+    fun `periodeSuivante_resetsRotationCountdownAndAlert`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        avancer(5 * 60_000L)
+
+        viewModel.periodeSuivante()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.alerteRotation)
+        assertFalse(state.signalRotationEnAttente)
+        assertEquals(state.intervalleRotationMs, state.rotationRestanteMs)
+    }
+
+    @Test
+    fun `reglerIntervalleRotation_validMinutes_updatesIntervalFromNow`() {
+        val viewModel = createViewModel()
+        viewModel.demarrer()
+        avancer(60_000)
+
+        viewModel.reglerIntervalleRotation(3)
+        avancer(60_000)
+
+        val state = viewModel.uiState.value
+        assertEquals(3 * 60_000L, state.intervalleRotationMs)
+        assertEquals(2 * 60_000L, state.rotationRestanteMs)
+    }
+
+    @Test
+    fun `reglerIntervalleRotation_zero_ignored`() {
+        val viewModel = createViewModel()
+
+        viewModel.reglerIntervalleRotation(0)
+
+        assertEquals(5 * 60_000L, viewModel.uiState.value.intervalleRotationMs)
+    }
 }

@@ -22,6 +22,7 @@ data class MatchUiState(
     val intervalleRotationMs: Long = 5 * 60_000L,
     val rotationRestanteMs: Long = 5 * 60_000L,
     val alerteRotation: Boolean = false,
+    val signalRotationEnAttente: Boolean = false,
     val terrain: List<Player> = emptyList(),
     val banc: List<Player> = emptyList(),
     val buts: List<But> = emptyList(),
