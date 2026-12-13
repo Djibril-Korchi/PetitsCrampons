@@ -13,8 +13,10 @@ object Destinations {
     const val HISTORIQUE = "historique"
     const val DETAIL_MATCH = "detail/{matchId}"
     const val AJOUT_JOUEUR = "ajout_joueur"
+    const val MODIFIER_JOUEUR = "modifier_joueur/{joueurId}"
 
     fun detailMatch(matchId: String) = "detail/$matchId"
+    fun modifierJoueur(joueurId: String) = "modifier_joueur/$joueurId"
 }
 
 enum class OngletAccueil(val route: String, val libelle: String, val icone: ImageVector) {

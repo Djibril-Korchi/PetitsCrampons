@@ -20,6 +20,7 @@ import com.example.coachfootjeune.ui.home.HomeScreen
 import com.example.coachfootjeune.ui.login.LoginScreen
 import com.example.coachfootjeune.ui.match.MatchScreen
 import com.example.coachfootjeune.ui.players.AddPlayerScreen
+import com.example.coachfootjeune.ui.players.EditPlayerScreen
 import com.example.coachfootjeune.ui.players.PlayerViewModel
 import com.example.coachfootjeune.ui.players.PlayersScreen
 
@@ -52,6 +53,7 @@ fun PetitCramponApp() {
                     nombrePresents = playerState.joueursPresents.size,
                     onChangerPresence = playerViewModel::changerPresence,
                     onAjouter = { navController.navigate(Destinations.AJOUT_JOUEUR) },
+                    onOuvrirJoueur = { joueurId -> navController.navigate(Destinations.modifierJoueur(joueurId)) },
                 )
             }
         }
@@ -85,6 +87,28 @@ fun PetitCramponApp() {
                 },
                 onRetour = { navController.popBackStack() },
             )
+        }
+        composable(
+            route = Destinations.MODIFIER_JOUEUR,
+            arguments = listOf(navArgument("joueurId") { type = NavType.StringType }),
+        ) { entry ->
+            val joueurId = entry.arguments?.getString("joueurId")
+            val joueur = playerState.joueurs.find { it.id == joueurId }
+
+            if (joueur != null) {
+                EditPlayerScreen(
+                    joueur = joueur,
+                    onEnregistrer = { joueurModifie ->
+                        playerViewModel.modifierJoueur(joueurModifie)
+                        navController.popBackStack()
+                    },
+                    onArchiver = {
+                        playerViewModel.archiverJoueur(joueur.id)
+                        navController.popBackStack()
+                    },
+                    onRetour = { navController.popBackStack() },
+                )
+            }
         }
     }
 }

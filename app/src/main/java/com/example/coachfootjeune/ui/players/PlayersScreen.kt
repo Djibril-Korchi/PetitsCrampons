@@ -1,5 +1,6 @@
 package com.example.coachfootjeune.ui.players
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,7 @@ fun PlayersScreen(
     nombrePresents: Int,
     onChangerPresence: (String, Boolean) -> Unit,
     onAjouter: () -> Unit = {},
+    onOuvrirJoueur: (String) -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -47,7 +49,11 @@ fun PlayersScreen(
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(joueurs, key = { it.id }) { joueur ->
-                PlayerRow(joueur = joueur, onChangerPresence = onChangerPresence)
+                PlayerRow(
+                    joueur = joueur,
+                    onChangerPresence = onChangerPresence,
+                    onClick = { onOuvrirJoueur(joueur.id) },
+                )
                 HorizontalDivider()
             }
         }
@@ -58,6 +64,7 @@ fun PlayersScreen(
 private fun PlayerRow(
     joueur: Player,
     onChangerPresence: (String, Boolean) -> Unit,
+    onClick: () -> Unit,
 ) {
     val poste = if (joueur.estGardien) "Gardien" else joueur.postePrefere?.libelle.orEmpty()
     val couleurPrenom = if (joueur.estPresent) {
@@ -67,7 +74,10 @@ private fun PlayerRow(
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(
