@@ -11,11 +11,13 @@ import com.example.coachfootjeune.data.sync.MatchSyncScheduler
 import com.example.coachfootjeune.data.sync.MatchSyncWorkerFactory
 import com.example.coachfootjeune.domain.repository.MatchRepository
 import com.example.coachfootjeune.domain.usecase.RefreshMatchesUseCase
+import com.example.coachfootjeune.ui.match.FichierMatchStockage
 import com.example.coachfootjeune.ui.match.MatchSession
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import java.io.File
 
 class AppContainer(
     context: Context,
@@ -41,12 +43,19 @@ class AppContainer(
 
     val workerFactory: WorkerFactory = MatchSyncWorkerFactory { RefreshMatchesUseCase(matchRepository) }
 
-    val matchSession: MatchSession by lazy { MatchSession(scope = applicationScope) }
+    val matchSession: MatchSession by lazy {
+        MatchSession(
+            scope = applicationScope,
+            stockage = FichierMatchStockage(File(appContext.filesDir, MATCH_FILE)),
+            ioContext = ioDispatcher,
+        )
+    }
 
     val matchSyncScheduler: MatchSyncScheduler = MatchSyncScheduler { WorkManager.getInstance(appContext) }
 
     private companion object {
         const val DATABASE_NAME = "coach_foot.db"
         const val MATCHES_ASSET = "matchs.json"
+        const val MATCH_FILE = "match_en_cours.json"
     }
 }

@@ -11,8 +11,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 
 class MatchSession(
     private val scope: CoroutineScope,
@@ -20,6 +25,8 @@ class MatchSession(
     adversaire: String = ADVERSAIRE_EXEMPLE,
     format: MatchFormat = MatchFormat.A_CINQ,
     private val horloge: () -> Long = SystemClock::elapsedRealtime,
+    private val stockage: MatchStockage = MatchStockage.Aucun,
+    private val ioContext: CoroutineContext = EmptyCoroutineContext,
 ) {
 
     private val _uiState = MutableStateFlow(
@@ -36,19 +43,23 @@ class MatchSession(
     private var prochaineRotationMs = _uiState.value.intervalleRotationMs
     private var debutCourantMs: Long? = null
     private var ticker: Job? = null
+    private var restaurationPossible = true
+    private val aSauvegarder = MutableStateFlow<SauvegardeMatch?>(null)
+
+    init {
+        scope.launch {
+            val sauvegarde = withContext(ioContext) { stockage.charger() }
+            if (sauvegarde != null && restaurationPossible) restaurer(sauvegarde)
+            restaurationPossible = false
+            aSauvegarder.filterNotNull().collect { enregistrer(it) }
+        }
+    }
 
     fun demarrer() {
         val state = _uiState.value
         if (!state.enPause || state.periodeTerminee) return
-        debutCourantMs = horloge()
-        _uiState.update { it.copy(enPause = false) }
-        ticker?.cancel()
-        ticker = scope.launch {
-            while (true) {
-                delay(INTERVALLE_RAFRAICHISSEMENT_MS)
-                rafraichirTemps()
-            }
-        }
+        lancerChrono(horloge())
+        sauvegarder()
     }
 
     fun mettreEnPause() {
@@ -71,6 +82,7 @@ class MatchSession(
                 signalRotationEnAttente = false,
             )
         }
+        sauvegarder()
     }
 
     fun fermerAlerteRotation() {
@@ -79,6 +91,7 @@ class MatchSession(
         _uiState.update {
             it.copy(alerteRotation = false, signalRotationEnAttente = false, rotationRestanteMs = it.intervalleRotationMs)
         }
+        sauvegarder()
     }
 
     fun signalRotationDeclenche() {
@@ -97,6 +110,7 @@ class MatchSession(
                 signalRotationEnAttente = false,
             )
         }
+        sauvegarder()
     }
 
     fun ajouterButNous() = ajouterBut(Equipe.NOUS)
@@ -112,6 +126,7 @@ class MatchSession(
                 state.copy(buts = state.buts.dropLast(1) + dernier.copy(buteurId = joueurId))
             }
         }
+        sauvegarder()
     }
 
     fun selectionnerSortant(joueurId: Long) {
@@ -145,6 +160,7 @@ class MatchSession(
                 )
             }
         }
+        sauvegarder()
     }
 
     fun terminerMatch() {
@@ -168,6 +184,7 @@ class MatchSession(
                 ),
             )
         }
+        sauvegarder()
     }
 
     fun matchSuivant(adversaire: String) {
@@ -187,10 +204,12 @@ class MatchSession(
                 ecran = EcranMatch.EN_COURS,
             )
         }
+        sauvegarder()
     }
 
     fun terminerPlateau() {
         _uiState.update { if (it.ecran == EcranMatch.BILAN_MATCH) it.copy(ecran = EcranMatch.BILAN_PLATEAU) else it }
+        sauvegarder()
     }
 
     fun nouveauPlateau() {
@@ -208,15 +227,54 @@ class MatchSession(
                 banc = it.banc,
             )
         }
+        sauvegarder()
     }
 
     fun annulerDernierBut() {
         _uiState.update { it.copy(buts = it.buts.dropLast(1)) }
+        sauvegarder()
     }
 
     private fun ajouterBut(equipe: Equipe) {
         val minute = minuteCourante()
         _uiState.update { it.copy(buts = it.buts + But(equipe = equipe, minute = minute)) }
+        sauvegarder()
+    }
+
+    private fun lancerChrono(debut: Long) {
+        debutCourantMs = debut
+        _uiState.update { it.copy(enPause = false) }
+        ticker?.cancel()
+        ticker = scope.launch {
+            while (true) {
+                delay(INTERVALLE_RAFRAICHISSEMENT_MS)
+                rafraichirTemps()
+            }
+        }
+    }
+
+    private fun restaurer(sauvegarde: SauvegardeMatch) {
+        tempsCumuleMs = sauvegarde.tempsCumuleMs
+        prochaineRotationMs = sauvegarde.prochaineRotationMs
+        _uiState.value = sauvegarde.versUiState()
+        val debut = sauvegarde.debutCourantMs
+        if (debut != null && debut <= horloge()) {
+            lancerChrono(debut)
+            rafraichirTemps()
+        }
+    }
+
+    private fun sauvegarder() {
+        restaurationPossible = false
+        aSauvegarder.value = _uiState.value.versSauvegarde(tempsCumuleMs, debutCourantMs, prochaineRotationMs)
+    }
+
+    private suspend fun enregistrer(sauvegarde: SauvegardeMatch) {
+        try {
+            withContext(ioContext) { stockage.enregistrer(sauvegarde) }
+        } catch (error: IOException) {
+            Unit
+        }
     }
 
     private fun rafraichirTemps() {
@@ -232,6 +290,7 @@ class MatchSession(
         arreterChrono()
         tempsCumuleMs = temps
         _uiState.update { avecTemps(it, temps).copy(enPause = true) }
+        sauvegarder()
     }
 
     private fun avecTemps(state: MatchUiState, temps: Long): MatchUiState {

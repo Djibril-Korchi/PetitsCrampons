@@ -20,6 +20,8 @@ class MatchSessionTest {
 
     private var maintenant = 0L
 
+    private val stockage = FakeMatchStockage()
+
     private fun createSession(format: MatchFormat = MatchFormat.A_CINQ) =
         MatchSession(
             scope = CoroutineScope(mainDispatcherRule.dispatcher),
@@ -27,7 +29,10 @@ class MatchSessionTest {
             adversaire = "FC Voisins",
             format = format,
             horloge = { maintenant },
+            stockage = stockage,
         )
+
+    private fun executerEnAttente() = mainDispatcherRule.dispatcher.scheduler.runCurrent()
 
     private fun tick() {
         mainDispatcherRule.dispatcher.scheduler.advanceTimeBy(MatchSession.INTERVALLE_RAFRAICHISSEMENT_MS)
@@ -721,5 +726,167 @@ class MatchSessionTest {
 
         assertEquals(EcranMatch.BILAN_MATCH, session.uiState.value.ecran)
         assertEquals(1, session.uiState.value.resultats.size)
+    }
+
+    @Test
+    fun `init_noSave_keepsInitialState`() {
+        val session = createSession()
+
+        executerEnAttente()
+
+        assertEquals(1, session.uiState.value.numeroMatch)
+        assertEquals("FC Voisins", session.uiState.value.adversaire)
+        assertEquals(0, stockage.enregistrements)
+    }
+
+    @Test
+    fun `action_savesStateToStorage`() {
+        val session = createSession()
+        executerEnAttente()
+
+        session.ajouterButNous()
+        executerEnAttente()
+
+        assertEquals(1, stockage.sauvegarde?.buts?.size)
+    }
+
+    @Test
+    fun `demarrer_savesStartTime`() {
+        val session = createSession()
+        executerEnAttente()
+        maintenant = 1_000
+
+        session.demarrer()
+        executerEnAttente()
+
+        assertEquals(1_000L, stockage.sauvegarde?.debutCourantMs)
+    }
+
+    @Test
+    fun `tick_periodEnds_savesPausedState`() {
+        val session = createSession()
+        executerEnAttente()
+        session.demarrer()
+
+        avancer(10 * 60_000L)
+
+        assertNull(stockage.sauvegarde?.debutCourantMs)
+        assertEquals(10 * 60_000L, stockage.sauvegarde?.tempsCumuleMs)
+    }
+
+    @Test
+    fun `init_pausedSave_restoresMatchPaused`() {
+        val precedente = createSession()
+        executerEnAttente()
+        precedente.ajouterButNous()
+        precedente.selectionnerSortant(7)
+        precedente.faireEntrer(9)
+        precedente.demarrer()
+        maintenant = 90_000
+        precedente.mettreEnPause()
+        executerEnAttente()
+
+        maintenant = 500_000
+        val session = createSession()
+        executerEnAttente()
+
+        val state = session.uiState.value
+        assertTrue(state.enPause)
+        assertEquals(90_000L, state.tempsEcouleMs)
+        assertEquals(1, state.scoreNous)
+        assertTrue(state.terrain.any { it.id == 9L })
+        assertEquals(1, state.changements.size)
+    }
+
+    @Test
+    fun `init_runningSave_resumesAndCountsTimeWhileClosed`() {
+        val precedente = createSession()
+        executerEnAttente()
+        precedente.demarrer()
+        maintenant = 60_000
+        executerEnAttente()
+
+        maintenant = 150_000
+        val session = createSession()
+        executerEnAttente()
+
+        val state = session.uiState.value
+        assertFalse(state.enPause)
+        assertEquals(150_000L, state.tempsEcouleMs)
+        avancer(10_000)
+        assertEquals(160_000L, session.uiState.value.tempsEcouleMs)
+    }
+
+    @Test
+    fun `init_runningSavePeriodEndedWhileClosed_restoresPausedAtDuration`() {
+        val precedente = createSession()
+        executerEnAttente()
+        precedente.demarrer()
+        executerEnAttente()
+
+        maintenant = 15 * 60_000L
+        val session = createSession()
+        executerEnAttente()
+
+        val state = session.uiState.value
+        assertTrue(state.enPause)
+        assertTrue(state.periodeTerminee)
+    }
+
+    @Test
+    fun `init_runningSaveRotationDueWhileClosed_raisesAlert`() {
+        val precedente = createSession()
+        executerEnAttente()
+        precedente.demarrer()
+        executerEnAttente()
+
+        maintenant = 6 * 60_000L
+        val session = createSession()
+        executerEnAttente()
+
+        assertTrue(session.uiState.value.alerteRotation)
+        assertTrue(session.uiState.value.signalRotationEnAttente)
+    }
+
+    @Test
+    fun `init_clockBeforeSavedStart_restoresPausedWithoutRunningTime`() {
+        maintenant = 100_000
+        val precedente = createSession()
+        executerEnAttente()
+        precedente.demarrer()
+        executerEnAttente()
+
+        maintenant = 5_000
+        val session = createSession()
+        executerEnAttente()
+
+        assertTrue(session.uiState.value.enPause)
+        assertEquals(0L, session.uiState.value.tempsEcouleMs)
+    }
+
+    @Test
+    fun `init_actionBeforeLoadFinished_saveNotRestored`() {
+        stockage.sauvegarde = MatchUiState(adversaire = "Ancien", numeroMatch = 3)
+            .versSauvegarde(tempsCumuleMs = 0L, debutCourantMs = null, prochaineRotationMs = 300_000L)
+        val session = createSession()
+
+        session.ajouterButAdversaire()
+        executerEnAttente()
+
+        assertEquals("FC Voisins", session.uiState.value.adversaire)
+        assertEquals(1, session.uiState.value.scoreAdversaire)
+        assertEquals("FC Voisins", stockage.sauvegarde?.adversaire)
+    }
+
+    @Test
+    fun `enregistrer_storageFails_sessionKeepsWorking`() {
+        val session = createSession()
+        executerEnAttente()
+        stockage.shouldFail = true
+
+        session.ajouterButNous()
+        executerEnAttente()
+
+        assertEquals(1, session.uiState.value.scoreNous)
     }
 }
