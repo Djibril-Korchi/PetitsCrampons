@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
+import com.example.coachfootjeune.data.network.RemoteServerException
 import com.example.coachfootjeune.domain.usecase.RefreshMatchesUseCase
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
@@ -23,6 +24,8 @@ suspend fun syncMatches(refreshMatches: RefreshMatchesUseCase): ListenableWorker
     when (error) {
         is CancellationException -> throw error
         is IOException -> ListenableWorker.Result.retry()
+        is RemoteServerException ->
+            if (error.isServerError) ListenableWorker.Result.retry() else ListenableWorker.Result.failure()
         else -> ListenableWorker.Result.failure()
     }
 }
