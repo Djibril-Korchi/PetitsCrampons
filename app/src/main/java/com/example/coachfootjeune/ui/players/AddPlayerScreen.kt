@@ -21,9 +21,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.coachfootjeune.R
 import com.example.coachfootjeune.domain.model.Poste
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
 
@@ -61,14 +63,14 @@ fun AddPlayerScreen(
         OutlinedTextField(
             value = numero.value,
             onValueChange = { saisie ->
-                numero.value = saisie.filter { it.isDigit() }.take(2)
+                numero.value = saisie.filter { it.isDigit() }.take(NUMERO_MAILLOT_LONGUEUR_MAX)
                 erreurNumero.value = false
             },
-            label = { Text("Numéro de maillot") },
+            label = { Text(stringResource(R.string.joueur_numero_label)) },
             isError = erreurNumero.value,
-            supportingText = { if (erreurNumero.value) Text("Le numéro est obligatoire") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            supportingText = { if (erreurNumero.value) Text(stringResource(R.string.joueur_numero_erreur)) },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
         )
         Text("Poste préféré", style = MaterialTheme.typography.labelLarge)
@@ -109,11 +111,11 @@ fun AddPlayerScreen(
                 onClick = {
                     val prenomPropre = prenom.value.trim()
                     erreurPrenom.value = prenomPropre.isEmpty()
-                    val numeroMaillot = numero.value.toIntOrNull()
-                    erreurNumero.value = numeroMaillot == null
                     erreurPoste.value = poste.value == null
-                    if (!erreurPrenom.value && numeroMaillot != null && !erreurPoste.value) {
-                        onAjouter(prenomPropre, numeroMaillot, poste.value, estGardien.value)
+                    val numeroValide = numero.value.toIntOrNull()?.takeIf { it >= 1 }
+                    erreurNumero.value = numeroValide == null
+                    if (!erreurPrenom.value && !erreurPoste.value && numeroValide != null) {
+                        onAjouter(prenomPropre, numeroValide, poste.value, estGardien.value)
                     }
                 },
                 modifier = Modifier.weight(1f),
@@ -132,3 +134,5 @@ private fun AddPlayerScreenPreview() {
         AddPlayerScreen(onAjouter = { _, _, _, _ -> }, onRetour = {})
     }
 }
+
+private const val NUMERO_MAILLOT_LONGUEUR_MAX = 2

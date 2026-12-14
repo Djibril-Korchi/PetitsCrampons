@@ -16,6 +16,54 @@
     <string name="history_error_load">Impossible de synchroniser les matchs</string>
     <string name="history_retry">Réessayer</string>
     <string name="history_loading">Chargement des matchs</string>
+    <string name="match_detail_title">%1$s · %2$d – %3$d</string>
+    <string name="match_detail_back">Retour à l\'historique</string>
+    <string name="match_detail_minute">%d′</string>
+    <string name="match_detail_score_nous">Nous %1$d – %2$d</string>
+    <string name="match_detail_event_with_player">%1$s · %2$s</string>
+    <string name="match_detail_empty">Aucun événement pour ce match</string>
+    <string name="match_detail_not_found">Match introuvable</string>
+    <string name="match_detail_error_load">Impossible de charger le match</string>
+    <string name="match_detail_loading">Chargement du match</string>
+
+    <string name="event_but">But</string>
+    <string name="event_but_adverse">But adverse</string>
+    <string name="event_faute">Faute</string>
+    <string name="event_faute_adverse">Faute adverse</string>
+    <string name="event_changement">Changement</string>
+    <string name="event_changement_adverse">Changement adverse</string>
+    <string name="event_blessure">Blessure</string>
+    <string name="event_blessure_adverse">Blessure adverse</string>
+    <string name="event_debut_periode">Début de période</string>
+    <string name="event_fin_periode">Fin de période</string>
+    <string name="match_detail_filter_empty">Aucun événement pour ce filtre</string>
+    <string name="filter_tout">Tout</string>
+    <string name="filter_buts">Buts</string>
+    <string name="filter_fautes">Fautes</string>
+    <string name="filter_changements">Changements</string>
+    <string name="filter_blessures">Blessures</string>
+    <string name="filter_joueur">Joueur</string>
+    <string name="filter_tous_joueurs">Tous les joueurs</string>
+    <string name="annotation_pinned">Épinglé</string>
+    <string name="annotation_pinned_note">Épinglé · %s</string>
+    <string name="review_open">Revoir avec l\'équipe</string>
+    <string name="review_close">Fermer la review</string>
+    <string name="review_pinned_only">Épinglés (%d)</string>
+    <string name="review_position">%1$d / %2$d</string>
+    <string name="review_previous">Événement précédent</string>
+    <string name="review_next">Événement suivant</string>
+    <string name="review_pin">Épingler</string>
+    <string name="review_unpin">Désépingler</string>
+    <string name="review_note_add">Ajouter une note</string>
+    <string name="review_note_edit">Modifier la note</string>
+    <string name="review_note_title">Note du coach</string>
+    <string name="review_note_label">Note</string>
+    <string name="review_note_counter">%1$d / %2$d</string>
+    <string name="review_note_save">Enregistrer</string>
+    <string name="review_note_cancel">Annuler</string>
+    <string name="review_no_pinned">Aucun moment épinglé</string>
+    <string name="review_error_save">Impossible d\'enregistrer la modification</string>
+
 
     <string name="match_titre">Match %1$d · %2$s</string>
     <string name="match_periode_premiere">1re période</string>
@@ -45,6 +93,8 @@
         <item quantity="one">Banc · %d remplaçant</item>
         <item quantity="other">Banc · %d remplaçants</item>
     </plurals>
+    <string name="joueur_numero_label">Numéro de maillot</string>
+    <string name="joueur_numero_erreur">Le numéro est obligatoire (1 à 99)</string>
     <string name="match_numero">n° %d</string>
     <string name="match_terrain">Sur le terrain · toucher pour faire sortir</string>
     <string name="match_faire_sortir">Faire sortir %1$s, n° %2$d</string>

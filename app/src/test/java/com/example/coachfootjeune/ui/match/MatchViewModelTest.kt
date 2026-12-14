@@ -96,9 +96,9 @@ class MatchViewModelTest {
     fun `choisirButeur_forwardsToSession`() {
         viewModel.ajouterButNous()
 
-        viewModel.choisirButeur(7)
+        viewModel.choisirButeur("p-7")
 
-        assertEquals(7L, session.uiState.value.buts.single().buteurId)
+        assertEquals("p-7", session.uiState.value.buts.single().buteurId)
     }
 
     @Test
@@ -112,14 +112,14 @@ class MatchViewModelTest {
 
     @Test
     fun `selectionnerSortant_forwardsToSession`() {
-        viewModel.selectionnerSortant(7)
+        viewModel.selectionnerSortant("p-7")
 
-        assertEquals(7L, session.uiState.value.joueurSortantId)
+        assertEquals("p-7", session.uiState.value.joueurSortantId)
     }
 
     @Test
     fun `annulerSelection_forwardsToSession`() {
-        viewModel.selectionnerSortant(7)
+        viewModel.selectionnerSortant("p-7")
 
         viewModel.annulerSelection()
 
@@ -128,9 +128,9 @@ class MatchViewModelTest {
 
     @Test
     fun `faireEntrer_forwardsToSession`() {
-        viewModel.selectionnerSortant(7)
+        viewModel.selectionnerSortant("p-7")
 
-        viewModel.faireEntrer(9)
+        viewModel.faireEntrer("p-10")
 
         assertEquals(1, session.uiState.value.changements.size)
     }

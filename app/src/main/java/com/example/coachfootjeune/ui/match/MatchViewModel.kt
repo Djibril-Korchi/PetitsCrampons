@@ -25,15 +25,15 @@ class MatchViewModel(private val session: MatchSession) : ViewModel() {
 
     fun ajouterButAdversaire() = session.ajouterButAdversaire()
 
-    fun choisirButeur(joueurId: Long) = session.choisirButeur(joueurId)
+    fun choisirButeur(joueurId: String) = session.choisirButeur(joueurId)
 
     fun annulerDernierBut() = session.annulerDernierBut()
 
-    fun selectionnerSortant(joueurId: Long) = session.selectionnerSortant(joueurId)
+    fun selectionnerSortant(joueurId: String) = session.selectionnerSortant(joueurId)
 
     fun annulerSelection() = session.annulerSelection()
 
-    fun faireEntrer(entrantId: Long) = session.faireEntrer(entrantId)
+    fun faireEntrer(entrantId: String) = session.faireEntrer(entrantId)
 
     fun terminerMatch() = session.terminerMatch()
 

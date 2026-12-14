@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class JoueurSauvegarde(
-    val id: Long,
+    val id: String,
     val prenom: String,
     val numeroMaillot: Int,
     val postePrefere: Poste? = null,
@@ -21,7 +21,7 @@ data class JoueurSauvegarde(
 data class ButSauvegarde(
     val equipe: Equipe,
     val minute: Int,
-    val buteurId: Long? = null,
+    val buteurId: String? = null,
 )
 
 @Serializable

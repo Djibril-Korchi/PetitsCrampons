@@ -7,7 +7,7 @@ import com.example.coachfootjeune.domain.model.Player
 data class But(
     val equipe: Equipe,
     val minute: Int,
-    val buteurId: Long? = null,
+    val buteurId: String? = null,
 )
 
 data class Changement(
@@ -52,7 +52,7 @@ data class MatchUiState(
     val terrain: List<Player> = emptyList(),
     val banc: List<Player> = emptyList(),
     val buts: List<But> = emptyList(),
-    val joueurSortantId: Long? = null,
+    val joueurSortantId: String? = null,
     val changements: List<Changement> = emptyList(),
     val ecran: EcranMatch = EcranMatch.EN_COURS,
     val resultats: List<ResultatMatch> = emptyList(),

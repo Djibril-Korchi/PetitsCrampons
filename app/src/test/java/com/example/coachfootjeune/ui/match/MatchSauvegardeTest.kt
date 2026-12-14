@@ -22,11 +22,11 @@ class MatchSauvegardeTest {
         signalRotationEnAttente = true,
         terrain = joueursMatchExemple.take(5),
         banc = joueursMatchExemple.drop(5),
-        buts = listOf(But(Equipe.NOUS, 3, 7), But(Equipe.ADVERSAIRE, 8)),
-        joueurSortantId = 7,
+        buts = listOf(But(Equipe.NOUS, 3, "p-7"), But(Equipe.ADVERSAIRE, 8)),
+        joueurSortantId = "p-7",
         changements = listOf(Changement(joueursMatchExemple[3], joueursMatchExemple[5], 5, 2)),
         resultats = listOf(
-            ResultatMatch(1, "FC Voisins", listOf(But(Equipe.NOUS, 2, 10)), emptyList()),
+            ResultatMatch(1, "FC Voisins", listOf(But(Equipe.NOUS, 2, "p-8")), emptyList()),
         ),
     )
 

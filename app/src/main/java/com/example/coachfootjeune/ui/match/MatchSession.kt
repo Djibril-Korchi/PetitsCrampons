@@ -117,7 +117,7 @@ class MatchSession(
 
     fun ajouterButAdversaire() = ajouterBut(Equipe.ADVERSAIRE)
 
-    fun choisirButeur(joueurId: Long) {
+    fun choisirButeur(joueurId: String) {
         _uiState.update { state ->
             val dernier = state.buts.lastOrNull()
             if (dernier?.equipe != Equipe.NOUS || state.terrain.none { it.id == joueurId }) {
@@ -129,7 +129,7 @@ class MatchSession(
         sauvegarder()
     }
 
-    fun selectionnerSortant(joueurId: Long) {
+    fun selectionnerSortant(joueurId: String) {
         _uiState.update { state ->
             if (state.terrain.any { it.id == joueurId }) state.copy(joueurSortantId = joueurId) else state
         }
@@ -139,7 +139,7 @@ class MatchSession(
         _uiState.update { it.copy(joueurSortantId = null) }
     }
 
-    fun faireEntrer(entrantId: Long) {
+    fun faireEntrer(entrantId: String) {
         val minute = minuteCourante()
         _uiState.update { state ->
             val sortant = state.joueurSortant
@@ -333,13 +333,13 @@ class MatchSession(
 }
 
 val joueursMatchExemple = listOf(
-    Player(id = 1, prenom = "Yanis", numeroMaillot = 1, postePrefere = Poste.GARDIEN, estGardien = true),
-    Player(id = 3, prenom = "Lina", numeroMaillot = 3, postePrefere = Poste.DEFENSEUR),
-    Player(id = 5, prenom = "Adam", numeroMaillot = 5, postePrefere = Poste.DEFENSEUR),
-    Player(id = 7, prenom = "Léo", numeroMaillot = 7, postePrefere = Poste.MILIEU),
-    Player(id = 10, prenom = "Inès", numeroMaillot = 10, postePrefere = Poste.MILIEU),
-    Player(id = 9, prenom = "Sami", numeroMaillot = 9, postePrefere = Poste.ATTAQUANT),
-    Player(id = 12, prenom = "Tom", numeroMaillot = 12, postePrefere = Poste.GARDIEN, estGardien = true),
-    Player(id = 4, prenom = "Jade", numeroMaillot = 4, postePrefere = Poste.DEFENSEUR),
-    Player(id = 6, prenom = "Ilyès", numeroMaillot = 6, postePrefere = Poste.MILIEU),
+    Player(id = "p-1", prenom = "Yanis", numeroMaillot = 1, postePrefere = Poste.GARDIEN, estGardien = true),
+    Player(id = "p-3", prenom = "Lina", numeroMaillot = 3, postePrefere = Poste.DEFENSEUR),
+    Player(id = "p-4", prenom = "Adam", numeroMaillot = 5, postePrefere = Poste.DEFENSEUR),
+    Player(id = "p-7", prenom = "Léo", numeroMaillot = 7, postePrefere = Poste.MILIEU),
+    Player(id = "p-8", prenom = "Inès", numeroMaillot = 10, postePrefere = Poste.MILIEU),
+    Player(id = "p-10", prenom = "Sami", numeroMaillot = 9, postePrefere = Poste.ATTAQUANT),
+    Player(id = "p-2", prenom = "Tom", numeroMaillot = 16, postePrefere = Poste.GARDIEN, estGardien = true),
+    Player(id = "p-5", prenom = "Jade", numeroMaillot = 4, postePrefere = Poste.DEFENSEUR),
+    Player(id = "p-9", prenom = "Ilyès", numeroMaillot = 8, postePrefere = Poste.MILIEU),
 )

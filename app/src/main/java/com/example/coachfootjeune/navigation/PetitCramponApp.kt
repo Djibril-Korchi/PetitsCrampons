@@ -1,13 +1,7 @@
 package com.example.coachfootjeune.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -16,6 +10,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.coachfootjeune.ui.history.HistoryRoute
+import com.example.coachfootjeune.ui.history.MatchDetailRoute
+import com.example.coachfootjeune.ui.history.ReviewRoute
 import com.example.coachfootjeune.ui.home.HomeScreen
 import com.example.coachfootjeune.ui.login.LoginScreen
 import com.example.coachfootjeune.ui.match.MatchRoute
@@ -25,7 +21,7 @@ import com.example.coachfootjeune.ui.players.PlayersScreen
 
 @Composable
 fun PetitCramponApp() {
-    val playerViewModel: PlayerViewModel = viewModel()
+    val playerViewModel: PlayerViewModel = viewModel(factory = PlayerViewModel.Factory)
     val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val selectOnglet: (OngletAccueil) -> Unit = { onglet ->
@@ -67,21 +63,24 @@ fun PetitCramponApp() {
         }
         composable(
             route = Destinations.DETAIL_MATCH,
-            arguments = listOf(navArgument("matchId") { type = NavType.StringType }),
-        ) { entry ->
-            val matchId = entry.arguments?.getString("matchId")
-
-            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Détail du match n°$matchId", style = MaterialTheme.typography.headlineMedium)
-                }
-            }
+            arguments = listOf(navArgument(Destinations.ARG_MATCH_ID) { type = NavType.StringType }),
+        ) {
+            MatchDetailRoute(
+                onBack = { navController.popBackStack() },
+                onOpenReview = { matchId -> navController.navigate(Destinations.reviewMatch(matchId)) },
+            )
+        }
+        composable(
+            route = Destinations.REVIEW_MATCH,
+            arguments = listOf(navArgument(Destinations.ARG_MATCH_ID) { type = NavType.StringType }),
+        ) {
+            ReviewRoute(onClose = { navController.popBackStack() })
         }
         composable(Destinations.AJOUT_JOUEUR) {
             AddPlayerScreen(
                 onAjouter = { prenom, numero, poste, gardien ->
                     playerViewModel.ajouterJoueur(prenom, numero, poste, gardien)
-                    navController.popBackStack()   // retour à la liste
+                    navController.popBackStack()
                 },
                 onRetour = { navController.popBackStack() },
             )

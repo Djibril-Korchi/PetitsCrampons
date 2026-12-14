@@ -5,6 +5,7 @@ import com.example.coachfootjeune.domain.model.EventType
 import com.example.coachfootjeune.domain.model.Match
 import com.example.coachfootjeune.domain.model.MatchEvent
 import com.example.coachfootjeune.domain.model.MatchFormat
+import com.example.coachfootjeune.domain.model.Player
 import java.time.LocalDate
 
 val matchVoisins = Match(
@@ -25,4 +26,9 @@ val matchPlaine = Match(
     id = "m-2026-10-24",
     date = LocalDate.of(2026, 10, 24),
     adversaire = "AS Plaine",
+)
+
+val joueursTest = listOf(
+    Player(id = "p-7", prenom = "Léo", numeroMaillot = 7),
+    Player(id = "p-12", prenom = "Hugo", numeroMaillot = 14, estArchive = true),
 )

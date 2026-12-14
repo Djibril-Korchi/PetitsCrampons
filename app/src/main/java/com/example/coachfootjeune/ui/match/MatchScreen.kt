@@ -119,11 +119,11 @@ fun MatchScreen(
     onPeriodeSuivante: () -> Unit,
     onButNous: () -> Unit,
     onButAdversaire: () -> Unit,
-    onChoisirButeur: (Long) -> Unit,
+    onChoisirButeur: (String) -> Unit,
     onAnnulerBut: () -> Unit,
     onFermerAlerteRotation: () -> Unit,
-    onSelectionnerSortant: (Long) -> Unit,
-    onFaireEntrer: (Long) -> Unit,
+    onSelectionnerSortant: (String) -> Unit,
+    onFaireEntrer: (String) -> Unit,
     onAnnulerSelection: () -> Unit,
     onTerminerMatch: () -> Unit,
     modifier: Modifier = Modifier,
@@ -180,7 +180,7 @@ fun MatchScreen(
 }
 
 @Composable
-private fun MatchTerrain(terrain: List<Player>, onSelectionnerSortant: (Long) -> Unit) {
+private fun MatchTerrain(terrain: List<Player>, onSelectionnerSortant: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
         Text(
             text = stringResource(R.string.match_terrain),
@@ -209,7 +209,7 @@ private fun MatchTerrain(terrain: List<Player>, onSelectionnerSortant: (Long) ->
 private fun MatchFeuilleChangement(
     sortant: Player,
     banc: List<Player>,
-    onFaireEntrer: (Long) -> Unit,
+    onFaireEntrer: (String) -> Unit,
     onFermer: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onFermer) {
@@ -355,7 +355,7 @@ private fun MatchBoutonsBut(
 }
 
 @Composable
-private fun MatchChoixButeur(joueurs: List<Player>, onChoisirButeur: (Long) -> Unit) {
+private fun MatchChoixButeur(joueurs: List<Player>, onChoisirButeur: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
         Text(stringResource(R.string.match_buteur_question), style = MaterialTheme.typography.titleSmall)
         Row(
@@ -468,7 +468,7 @@ private fun MatchScreenPreview() {
                 rotationRestanteMs = 18_000L,
                 terrain = joueursMatchExemple.take(5),
                 banc = joueursMatchExemple.drop(5),
-                buts = listOf(But(Equipe.NOUS, 3, 7), But(Equipe.ADVERSAIRE, 5), But(Equipe.NOUS, 7)),
+                buts = listOf(But(Equipe.NOUS, 3, "p-7"), But(Equipe.ADVERSAIRE, 5), But(Equipe.NOUS, 7)),
             ),
             onDemarrer = {},
             onPause = {},

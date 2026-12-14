@@ -274,9 +274,9 @@ class MatchSessionTest {
         val session = createSession()
         session.ajouterButNous()
 
-        session.choisirButeur(7)
+        session.choisirButeur("p-7")
 
-        assertEquals(7L, session.uiState.value.buts.single().buteurId)
+        assertEquals("p-7", session.uiState.value.buts.single().buteurId)
     }
 
     @Test
@@ -285,7 +285,7 @@ class MatchSessionTest {
         session.ajouterButNous()
         session.ajouterButAdversaire()
 
-        session.choisirButeur(7)
+        session.choisirButeur("p-7")
 
         assertTrue(session.uiState.value.buts.all { it.buteurId == null })
     }
@@ -295,7 +295,7 @@ class MatchSessionTest {
         val session = createSession()
         session.ajouterButNous()
 
-        session.choisirButeur(9)
+        session.choisirButeur("p-10")
 
         assertNull(session.uiState.value.buts.single().buteurId)
     }
@@ -304,7 +304,7 @@ class MatchSessionTest {
     fun `choisirButeur_noGoal_ignored`() {
         val session = createSession()
 
-        session.choisirButeur(7)
+        session.choisirButeur("p-7")
 
         assertTrue(session.uiState.value.buts.isEmpty())
     }
@@ -476,7 +476,7 @@ class MatchSessionTest {
     fun `selectionnerSortant_playerOnField_selectsPlayer`() {
         val session = createSession()
 
-        session.selectionnerSortant(7)
+        session.selectionnerSortant("p-7")
 
         assertEquals("Léo", session.uiState.value.joueurSortant?.prenom)
     }
@@ -485,7 +485,7 @@ class MatchSessionTest {
     fun `selectionnerSortant_playerOnBench_ignored`() {
         val session = createSession()
 
-        session.selectionnerSortant(9)
+        session.selectionnerSortant("p-10")
 
         assertNull(session.uiState.value.joueurSortantId)
     }
@@ -493,7 +493,7 @@ class MatchSessionTest {
     @Test
     fun `annulerSelection_clearsSelectedPlayer`() {
         val session = createSession()
-        session.selectionnerSortant(7)
+        session.selectionnerSortant("p-7")
 
         session.annulerSelection()
 
@@ -504,9 +504,9 @@ class MatchSessionTest {
     @Test
     fun `faireEntrer_afterSelection_swapsPlayersInPlace`() {
         val session = createSession()
-        session.selectionnerSortant(7)
+        session.selectionnerSortant("p-7")
 
-        session.faireEntrer(9)
+        session.faireEntrer("p-10")
 
         val state = session.uiState.value
         assertEquals(listOf("Yanis", "Lina", "Adam", "Sami", "Inès"), state.terrain.map { it.prenom })
@@ -519,9 +519,9 @@ class MatchSessionTest {
         val session = createSession()
         session.demarrer()
         maintenant = 4 * 60_000L + 30_000L
-        session.selectionnerSortant(7)
+        session.selectionnerSortant("p-7")
 
-        session.faireEntrer(9)
+        session.faireEntrer("p-10")
 
         val changement = session.uiState.value.changements.single()
         assertEquals("Léo", changement.sortant.prenom)
@@ -534,50 +534,50 @@ class MatchSessionTest {
     fun `faireEntrer_noSelection_ignored`() {
         val session = createSession()
 
-        session.faireEntrer(9)
+        session.faireEntrer("p-10")
 
         val state = session.uiState.value
         assertTrue(state.changements.isEmpty())
-        assertTrue(state.banc.any { it.id == 9L })
+        assertTrue(state.banc.any { it.id == "p-10" })
     }
 
     @Test
     fun `faireEntrer_playerNotOnBench_ignored`() {
         val session = createSession()
-        session.selectionnerSortant(7)
+        session.selectionnerSortant("p-7")
 
-        session.faireEntrer(10)
+        session.faireEntrer("p-8")
 
         val state = session.uiState.value
         assertTrue(state.changements.isEmpty())
-        assertEquals(7L, state.joueurSortantId)
+        assertEquals("p-7", state.joueurSortantId)
     }
 
     @Test
     fun `faireEntrer_playerComesBack_canReenterLater`() {
         val session = createSession()
-        session.selectionnerSortant(7)
-        session.faireEntrer(9)
-        session.selectionnerSortant(9)
+        session.selectionnerSortant("p-7")
+        session.faireEntrer("p-10")
+        session.selectionnerSortant("p-10")
 
-        session.faireEntrer(7)
+        session.faireEntrer("p-7")
 
         val state = session.uiState.value
-        assertTrue(state.terrain.any { it.id == 7L })
-        assertTrue(state.banc.any { it.id == 9L })
+        assertTrue(state.terrain.any { it.id == "p-7" })
+        assertTrue(state.banc.any { it.id == "p-10" })
         assertEquals(2, state.changements.size)
     }
 
     @Test
     fun `choisirButeur_substitutedPlayer_allowed`() {
         val session = createSession()
-        session.selectionnerSortant(7)
-        session.faireEntrer(9)
+        session.selectionnerSortant("p-7")
+        session.faireEntrer("p-10")
         session.ajouterButNous()
 
-        session.choisirButeur(9)
+        session.choisirButeur("p-10")
 
-        assertEquals(9L, session.uiState.value.buts.single().buteurId)
+        assertEquals("p-10", session.uiState.value.buts.single().buteurId)
     }
 
     @Test
@@ -586,8 +586,8 @@ class MatchSessionTest {
         session.demarrer()
         maintenant = 90_000
         session.ajouterButNous()
-        session.selectionnerSortant(7)
-        session.faireEntrer(9)
+        session.selectionnerSortant("p-7")
+        session.faireEntrer("p-10")
 
         session.terminerMatch()
         avancer(60_000)
@@ -630,8 +630,8 @@ class MatchSessionTest {
         val session = createSession()
         session.demarrer()
         session.periodeSuivante()
-        session.selectionnerSortant(7)
-        session.faireEntrer(9)
+        session.selectionnerSortant("p-7")
+        session.faireEntrer("p-10")
         session.ajouterButAdversaire()
         session.terminerMatch()
         val terrainAvant = session.uiState.value.terrain
@@ -702,8 +702,8 @@ class MatchSessionTest {
     @Test
     fun `nouveauPlateau_fromTournamentSummary_resetsResultsKeepsPlayers`() {
         val session = createSession()
-        session.selectionnerSortant(7)
-        session.faireEntrer(9)
+        session.selectionnerSortant("p-7")
+        session.faireEntrer("p-10")
         session.terminerMatch()
         session.terminerPlateau()
         val terrainAvant = session.uiState.value.terrain
@@ -779,8 +779,8 @@ class MatchSessionTest {
         val precedente = createSession()
         executerEnAttente()
         precedente.ajouterButNous()
-        precedente.selectionnerSortant(7)
-        precedente.faireEntrer(9)
+        precedente.selectionnerSortant("p-7")
+        precedente.faireEntrer("p-10")
         precedente.demarrer()
         maintenant = 90_000
         precedente.mettreEnPause()
@@ -794,7 +794,7 @@ class MatchSessionTest {
         assertTrue(state.enPause)
         assertEquals(90_000L, state.tempsEcouleMs)
         assertEquals(1, state.scoreNous)
-        assertTrue(state.terrain.any { it.id == 9L })
+        assertTrue(state.terrain.any { it.id == "p-10" })
         assertEquals(1, state.changements.size)
     }
 

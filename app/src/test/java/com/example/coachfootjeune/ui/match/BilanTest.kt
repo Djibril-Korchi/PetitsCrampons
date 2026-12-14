@@ -31,7 +31,7 @@ class BilanTest {
         val resultats = listOf(
             resultat(
                 1,
-                listOf(But(Equipe.ADVERSAIRE, 1), But(Equipe.NOUS, 2), But(Equipe.NOUS, 4, 999L)),
+                listOf(But(Equipe.ADVERSAIRE, 1), But(Equipe.NOUS, 2), But(Equipe.NOUS, 4, "p-999")),
             ),
         )
 

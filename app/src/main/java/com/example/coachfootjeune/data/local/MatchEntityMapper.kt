@@ -33,10 +33,10 @@ fun MatchWithEvents.toDomain(): Match = Match(
     format = MatchFormat.valueOf(match.format),
     scoreEquipe = match.scoreEquipe,
     scoreAdversaire = match.scoreAdversaire,
-    evenements = events.map { it.toDomain() }.sortedWith(compareBy({ it.minute }, { it.id })),
+    evenements = events.map { it.event.toDomain(it.annotation) }.sortedWith(compareBy({ it.minute }, { it.id })),
 )
 
-fun MatchEventEntity.toDomain(): MatchEvent = MatchEvent(
+fun MatchEventEntity.toDomain(annotation: EventAnnotationEntity? = null): MatchEvent = MatchEvent(
     id = id,
     matchId = matchId,
     minute = minute,
@@ -44,4 +44,6 @@ fun MatchEventEntity.toDomain(): MatchEvent = MatchEvent(
     equipe = equipe?.let { Equipe.valueOf(it) },
     joueurId = joueurId,
     commentaire = commentaire,
+    estEpingle = annotation?.estEpingle ?: false,
+    noteCoach = annotation?.note,
 )

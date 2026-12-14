@@ -207,7 +207,7 @@ private val resultatsExemple = listOf(
     ResultatMatch(
         numeroMatch = 1,
         adversaire = "FC Voisins",
-        buts = listOf(But(Equipe.NOUS, 3, 7), But(Equipe.ADVERSAIRE, 8), But(Equipe.NOUS, 15, 7)),
+        buts = listOf(But(Equipe.NOUS, 3, "p-7"), But(Equipe.ADVERSAIRE, 8), But(Equipe.NOUS, 15, "p-7")),
         changements = listOf(
             Changement(joueursMatchExemple[3], joueursMatchExemple[5], 5, 1),
             Changement(joueursMatchExemple[2], joueursMatchExemple[7], 5, 1),
@@ -216,7 +216,7 @@ private val resultatsExemple = listOf(
     ResultatMatch(
         numeroMatch = 2,
         adversaire = "AS Plaine",
-        buts = listOf(But(Equipe.NOUS, 6, 10)),
+        buts = listOf(But(Equipe.NOUS, 6, "p-8")),
         changements = listOf(Changement(joueursMatchExemple[1], joueursMatchExemple[8], 3, 2)),
     ),
 )
