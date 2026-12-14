@@ -1,6 +1,7 @@
 package com.example.coachfootjeune.testing
 
 import com.example.coachfootjeune.domain.model.Match
+import com.example.coachfootjeune.domain.model.MatchEvent
 import com.example.coachfootjeune.domain.repository.MatchRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,23 @@ class FakeMatchRepository(
 
     fun setStoredMatches(matches: List<Match>) {
         stored.value = matches
+    }
+
+    var writeError: Throwable? = null
+
+    override suspend fun setEventPinned(eventId: String, pinned: Boolean) {
+        updateEvent(eventId) { it.copy(estEpingle = pinned) }
+    }
+
+    override suspend fun setEventNote(eventId: String, note: String?) {
+        updateEvent(eventId) { it.copy(noteCoach = note) }
+    }
+
+    private fun updateEvent(eventId: String, transformation: (MatchEvent) -> MatchEvent) {
+        writeError?.let { throw it }
+        stored.value = stored.value.map { match ->
+            match.copy(evenements = match.evenements.map { if (it.id == eventId) transformation(it) else it })
+        }
     }
 
     override suspend fun refresh() {

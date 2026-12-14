@@ -89,4 +89,16 @@ class BuildTimelineTest {
     fun `buildTimeline_noEvents_returnsEmpty`() {
         assertTrue(buildTimeline(matchVoisins.copy(evenements = emptyList()), joueursTest).isEmpty())
     }
+
+    @Test
+    fun `buildTimeline_annotatedEvent_keepsPinAndNote`() {
+        val match = matchVoisins.copy(
+            evenements = listOf(event("e1", 3, EventType.FAUTE).copy(estEpingle = true, noteCoach = "À revoir")),
+        )
+
+        val item = buildTimeline(match, emptyList()).single()
+
+        assertTrue(item.estEpingle)
+        assertEquals("À revoir", item.noteCoach)
+    }
 }

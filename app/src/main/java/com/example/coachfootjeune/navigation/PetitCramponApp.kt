@@ -11,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.coachfootjeune.ui.history.HistoryRoute
 import com.example.coachfootjeune.ui.history.MatchDetailRoute
+import com.example.coachfootjeune.ui.history.ReviewRoute
 import com.example.coachfootjeune.ui.home.HomeScreen
 import com.example.coachfootjeune.ui.login.LoginScreen
 import com.example.coachfootjeune.ui.match.MatchScreen
@@ -64,7 +65,16 @@ fun PetitCramponApp() {
             route = Destinations.DETAIL_MATCH,
             arguments = listOf(navArgument(Destinations.ARG_MATCH_ID) { type = NavType.StringType }),
         ) {
-            MatchDetailRoute(onBack = { navController.popBackStack() })
+            MatchDetailRoute(
+                onBack = { navController.popBackStack() },
+                onOpenReview = { matchId -> navController.navigate(Destinations.reviewMatch(matchId)) },
+            )
+        }
+        composable(
+            route = Destinations.REVIEW_MATCH,
+            arguments = listOf(navArgument(Destinations.ARG_MATCH_ID) { type = NavType.StringType }),
+        ) {
+            ReviewRoute(onClose = { navController.popBackStack() })
         }
         composable(Destinations.AJOUT_JOUEUR) {
             AddPlayerScreen(

@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import com.example.coachfootjeune.data.local.AppDatabase
+import com.example.coachfootjeune.data.local.MIGRATION_1_2
 import com.example.coachfootjeune.data.network.JsonMatchRemoteDataSource
 import com.example.coachfootjeune.data.repository.InMemoryPlayerRepository
 import com.example.coachfootjeune.data.repository.OfflineFirstMatchRepository
@@ -23,7 +24,9 @@ class AppContainer(
     private val appContext = context.applicationContext
 
     private val database: AppDatabase by lazy {
-        Room.databaseBuilder(appContext, AppDatabase::class.java, DATABASE_NAME).build()
+        Room.databaseBuilder(appContext, AppDatabase::class.java, DATABASE_NAME)
+            .addMigrations(MIGRATION_1_2)
+            .build()
     }
 
     val matchRepository: MatchRepository by lazy {

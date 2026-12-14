@@ -1,5 +1,7 @@
 package com.example.coachfootjeune.testing
 
+import com.example.coachfootjeune.data.local.EventAnnotationEntity
+import com.example.coachfootjeune.data.local.EventWithAnnotation
 import com.example.coachfootjeune.data.local.MatchDao
 import com.example.coachfootjeune.data.local.MatchEntity
 import com.example.coachfootjeune.data.local.MatchEventEntity
@@ -12,11 +14,17 @@ import kotlinx.coroutines.flow.map
 class FakeMatchDao : MatchDao {
     val matches = MutableStateFlow<Map<String, MatchEntity>>(emptyMap())
     val events = MutableStateFlow<Map<String, MatchEventEntity>>(emptyMap())
+    val annotations = MutableStateFlow<Map<String, EventAnnotationEntity>>(emptyMap())
 
     override fun observeMatchesWithEvents(): Flow<List<MatchWithEvents>> =
-        combine(matches, events) { matchRows, eventRows ->
+        combine(matches, events, annotations) { matchRows, eventRows, annotationRows ->
             matchRows.values.sortedByDescending { it.date }.map { match ->
-                MatchWithEvents(match, eventRows.values.filter { it.matchId == match.id })
+                MatchWithEvents(
+                    match = match,
+                    events = eventRows.values
+                        .filter { it.matchId == match.id }
+                        .map { EventWithAnnotation(it, annotationRows[it.id]) },
+                )
             }
         }
 
@@ -29,5 +37,11 @@ class FakeMatchDao : MatchDao {
 
     override suspend fun upsertEvents(events: List<MatchEventEntity>) {
         this.events.value = this.events.value + events.associateBy { it.id }
+    }
+
+    override suspend fun getAnnotation(eventId: String): EventAnnotationEntity? = annotations.value[eventId]
+
+    override suspend fun upsertAnnotation(annotation: EventAnnotationEntity) {
+        annotations.value = annotations.value + (annotation.eventId to annotation)
     }
 }

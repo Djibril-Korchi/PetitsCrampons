@@ -44,6 +44,44 @@ class OfflineFirstMatchRepositoryTest {
     }
 
     @Test
+    fun `setEventPinned_thenNote_keepsBothOnEvent`() = runTest {
+        repository.refresh()
+
+        repository.setEventPinned("evt-2", true)
+        repository.setEventNote("evt-2", "À revoir")
+
+        val event = repository.observeMatch(matchVoisins.id).first()!!.evenements.single { it.id == "evt-2" }
+        assertTrue(event.estEpingle)
+        assertEquals("À revoir", event.noteCoach)
+    }
+
+    @Test
+    fun `setEventNote_null_keepsPin`() = runTest {
+        repository.refresh()
+        repository.setEventPinned("evt-2", true)
+        repository.setEventNote("evt-2", "À revoir")
+
+        repository.setEventNote("evt-2", null)
+
+        val event = repository.observeMatch(matchVoisins.id).first()!!.evenements.single { it.id == "evt-2" }
+        assertTrue(event.estEpingle)
+        assertNull(event.noteCoach)
+    }
+
+    @Test
+    fun `refresh_afterAnnotation_keepsPinAndNote`() = runTest {
+        repository.refresh()
+        repository.setEventPinned("evt-2", true)
+        repository.setEventNote("evt-2", "À revoir")
+
+        repository.refresh()
+
+        val event = repository.observeMatch(matchVoisins.id).first()!!.evenements.single { it.id == "evt-2" }
+        assertTrue(event.estEpingle)
+        assertEquals("À revoir", event.noteCoach)
+    }
+
+    @Test
     fun `refresh_calledTwice_noDuplicateEvents`() = runTest {
         repository.refresh()
         repository.refresh()

@@ -17,6 +17,8 @@ data class TimelineItem(
     val commentaire: String? = null,
     val scoreEquipe: Int? = null,
     val scoreAdversaire: Int? = null,
+    val estEpingle: Boolean = false,
+    val noteCoach: String? = null,
 )
 
 data class MatchDetailUiState(
@@ -49,6 +51,8 @@ fun buildTimeline(match: Match, joueurs: List<Player>): List<TimelineItem> {
             commentaire = event.commentaire,
             scoreEquipe = scoreEquipe.takeIf { estBut },
             scoreAdversaire = scoreAdversaire.takeIf { estBut },
+            estEpingle = event.estEpingle,
+            noteCoach = event.noteCoach,
         )
     }
 }

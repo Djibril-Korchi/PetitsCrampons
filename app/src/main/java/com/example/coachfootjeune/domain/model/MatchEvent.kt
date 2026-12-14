@@ -8,4 +8,6 @@ data class MatchEvent(
     val equipe: Equipe? = null,
     val joueurId: String? = null,
     val commentaire: String? = null,
+    val estEpingle: Boolean = false,
+    val noteCoach: String? = null,
 )

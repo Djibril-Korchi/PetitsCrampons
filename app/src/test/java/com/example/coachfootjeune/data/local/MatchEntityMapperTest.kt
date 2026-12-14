@@ -2,6 +2,8 @@ package com.example.coachfootjeune.data.local
 
 import com.example.coachfootjeune.testing.matchVoisins
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -28,9 +30,31 @@ class MatchEntityMapperTest {
     fun `toDomain_roundTrip_returnsOriginalMatch`() {
         val row = MatchWithEvents(
             match = matchVoisins.toEntity(),
-            events = matchVoisins.evenements.reversed().map { it.toEntity() },
+            events = matchVoisins.evenements.reversed().map { EventWithAnnotation(it.toEntity()) },
         )
 
         assertEquals(matchVoisins, row.toDomain())
+    }
+
+    @Test
+    fun `toDomain_withAnnotation_mapsPinAndNote`() {
+        val event = matchVoisins.evenements.first()
+        val row = MatchWithEvents(
+            match = matchVoisins.toEntity(),
+            events = listOf(EventWithAnnotation(event.toEntity(), EventAnnotationEntity(event.id, true, "Bien joué"))),
+        )
+
+        val mapped = row.toDomain().evenements.single()
+
+        assertTrue(mapped.estEpingle)
+        assertEquals("Bien joué", mapped.noteCoach)
+    }
+
+    @Test
+    fun `eventToDomain_noAnnotation_isNotPinnedWithoutNote`() {
+        val mapped = matchVoisins.evenements.first().toEntity().toDomain()
+
+        assertFalse(mapped.estEpingle)
+        assertNull(mapped.noteCoach)
     }
 }

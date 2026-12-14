@@ -21,4 +21,10 @@ interface MatchDao {
 
     @Upsert
     suspend fun upsertEvents(events: List<MatchEventEntity>)
+
+    @Query("SELECT * FROM event_annotations WHERE eventId = :eventId")
+    suspend fun getAnnotation(eventId: String): EventAnnotationEntity?
+
+    @Upsert
+    suspend fun upsertAnnotation(annotation: EventAnnotationEntity)
 }

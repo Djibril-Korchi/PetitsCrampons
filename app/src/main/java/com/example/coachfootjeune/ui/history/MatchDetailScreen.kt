@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -64,6 +67,7 @@ private val lineWidth = 2.dp
 @Composable
 fun MatchDetailRoute(
     onBack: () -> Unit,
+    onOpenReview: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MatchDetailViewModel = viewModel(factory = MatchDetailViewModel.Factory),
 ) {
@@ -71,6 +75,7 @@ fun MatchDetailRoute(
     MatchDetailScreen(
         state = state,
         onBack = onBack,
+        onOpenReview = onOpenReview,
         onSelectFiltreType = viewModel::selectFiltreType,
         onSelectFiltreJoueur = viewModel::selectFiltreJoueur,
         modifier = modifier,
@@ -82,12 +87,28 @@ fun MatchDetailRoute(
 fun MatchDetailScreen(
     state: MatchDetailUiState,
     onBack: () -> Unit,
+    onOpenReview: (String) -> Unit,
     onSelectFiltreType: (FiltreType) -> Unit,
     onSelectFiltreJoueur: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
+        bottomBar = {
+            val match = state.match
+            if (match != null && match.evenements.isNotEmpty()) {
+                Button(
+                    onClick = { onOpenReview(match.id) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingSmall)
+                        .heightIn(min = Dimens.minTouchTarget),
+                ) {
+                    Text(stringResource(R.string.review_open))
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 title = { state.match?.let { MatchDetailHeader(match = it) } },
@@ -276,36 +297,11 @@ private fun TimelineRow(item: TimelineItem, isLast: Boolean) {
             item.commentaire?.let {
                 Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            annotationText(item)?.let {
+                Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            }
         }
     }
-}
-
-@Composable
-private fun timelineTitle(item: TimelineItem): String {
-    val label = stringResource(eventLabel(item.type, item.adverse))
-    return item.joueurNom?.let { stringResource(R.string.match_detail_event_with_player, label, it) } ?: label
-}
-
-@Composable
-private fun timelineScore(item: TimelineItem): String? {
-    val nous = item.scoreEquipe ?: return null
-    val eux = item.scoreAdversaire ?: return null
-    return if (item.type == EventType.BUT) {
-        stringResource(R.string.match_detail_score_nous, nous, eux)
-    } else {
-        stringResource(R.string.history_match_score, nous, eux)
-    }
-}
-
-@StringRes
-private fun eventLabel(type: EventType, adverse: Boolean): Int = when (type) {
-    EventType.BUT -> R.string.event_but
-    EventType.BUT_ADVERSE -> R.string.event_but_adverse
-    EventType.FAUTE -> if (adverse) R.string.event_faute_adverse else R.string.event_faute
-    EventType.CHANGEMENT -> if (adverse) R.string.event_changement_adverse else R.string.event_changement
-    EventType.BLESSURE -> if (adverse) R.string.event_blessure_adverse else R.string.event_blessure
-    EventType.DEBUT_PERIODE -> R.string.event_debut_periode
-    EventType.FIN_PERIODE -> R.string.event_fin_periode
 }
 
 @Composable
@@ -358,6 +354,7 @@ private fun MatchDetailScreenPreview() {
                 joueursFiltrables = listOf(JoueurFiltrable("p-7", "Léo"), JoueurFiltrable("p-8", "Inès")),
             ),
             onBack = {},
+            onOpenReview = {},
             onSelectFiltreType = {},
             onSelectFiltreJoueur = {},
         )
@@ -371,6 +368,7 @@ private fun MatchDetailScreenNotFoundPreview() {
         MatchDetailScreen(
             state = MatchDetailUiState(error = MatchDetailError.INTROUVABLE),
             onBack = {},
+            onOpenReview = {},
             onSelectFiltreType = {},
             onSelectFiltreJoueur = {},
         )
