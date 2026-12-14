@@ -25,7 +25,7 @@ import com.example.coachfootjeune.ui.players.PlayersScreen
 
 @Composable
 fun PetitCramponApp() {
-    val playerViewModel: PlayerViewModel = viewModel()
+    val playerViewModel: PlayerViewModel = viewModel(factory = PlayerViewModel.Factory)
     val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val selectOnglet: (OngletAccueil) -> Unit = { onglet ->
@@ -79,9 +79,9 @@ fun PetitCramponApp() {
         }
         composable(Destinations.AJOUT_JOUEUR) {
             AddPlayerScreen(
-                onAjouter = { prenom, numero, poste, gardien ->
-                    playerViewModel.ajouterJoueur(prenom, numero, poste, gardien)
-                    navController.popBackStack()   // retour à la liste
+                onAjouter = { prenom, poste, gardien ->
+                    playerViewModel.ajouterJoueur(prenom, poste, gardien)
+                    navController.popBackStack()
                 },
                 onRetour = { navController.popBackStack() },
             )

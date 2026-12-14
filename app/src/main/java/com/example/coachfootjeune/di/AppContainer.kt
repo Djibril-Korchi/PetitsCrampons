@@ -6,10 +6,12 @@ import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import com.example.coachfootjeune.data.local.AppDatabase
 import com.example.coachfootjeune.data.network.JsonMatchRemoteDataSource
+import com.example.coachfootjeune.data.repository.InMemoryPlayerRepository
 import com.example.coachfootjeune.data.repository.OfflineFirstMatchRepository
 import com.example.coachfootjeune.data.sync.MatchSyncScheduler
 import com.example.coachfootjeune.data.sync.MatchSyncWorkerFactory
 import com.example.coachfootjeune.domain.repository.MatchRepository
+import com.example.coachfootjeune.domain.repository.PlayerRepository
 import com.example.coachfootjeune.domain.usecase.RefreshMatchesUseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +35,8 @@ class AppContainer(
             ),
         )
     }
+
+    val playerRepository: PlayerRepository by lazy { InMemoryPlayerRepository() }
 
     val workerFactory: WorkerFactory = MatchSyncWorkerFactory { RefreshMatchesUseCase(matchRepository) }
 

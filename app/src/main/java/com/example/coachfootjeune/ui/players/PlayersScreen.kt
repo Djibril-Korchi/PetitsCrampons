@@ -19,13 +19,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.coachfootjeune.domain.model.Player
+import com.example.coachfootjeune.domain.model.Poste
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
 
 @Composable
 fun PlayersScreen(
     joueurs: List<Player>,
     nombrePresents: Int,
-    onChangerPresence: (Long, Boolean) -> Unit,
+    onChangerPresence: (String, Boolean) -> Unit,
     onAjouter: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -38,7 +39,7 @@ fun PlayersScreen(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onAjouter) {                // NOUVEAU
+            TextButton(onClick = onAjouter) {
                 Text("+ Ajouter")
             }
         }
@@ -56,7 +57,7 @@ fun PlayersScreen(
 @Composable
 private fun PlayerRow(
     joueur: Player,
-    onChangerPresence: (Long, Boolean) -> Unit,
+    onChangerPresence: (String, Boolean) -> Unit,
 ) {
     val poste = if (joueur.estGardien) "Gardien" else joueur.postePrefere?.libelle.orEmpty()
     val couleurPrenom = if (joueur.estPresent) {
@@ -86,17 +87,18 @@ private fun PlayerRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(
-            text = "n° ${joueur.numeroMaillot}",
-            style = MaterialTheme.typography.titleMedium,
-        )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun PlayersScreenPreview() {
-    val joueurs = joueursExemple.filter { !it.estArchive }
+    val joueurs = listOf(
+        Player(id = "p-1", prenom = "Yanis", postePrefere = Poste.GARDIEN, estGardien = true),
+        Player(id = "p-2", prenom = "Lina", postePrefere = Poste.DEFENSEUR),
+        Player(id = "p-3", prenom = "Léo", postePrefere = Poste.MILIEU, estPresent = false),
+        Player(id = "p-4", prenom = "Sami", postePrefere = Poste.ATTAQUANT),
+    )
     CoachFootJeuneTheme {
         PlayersScreen(
             joueurs = joueurs,
