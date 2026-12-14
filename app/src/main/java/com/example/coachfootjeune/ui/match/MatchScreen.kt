@@ -1,5 +1,10 @@
 package com.example.coachfootjeune.ui.match
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -26,7 +31,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -41,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.coachfootjeune.R
 import com.example.coachfootjeune.domain.model.Equipe
@@ -55,19 +60,26 @@ fun MatchRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val signal = remember(context) { AndroidSignalRotation(context) }
+    val permissionNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    LaunchedEffect(state.signalRotationEnAttente) {
-        if (state.signalRotationEnAttente) {
-            signal.declencher()
-            viewModel.signalRotationDeclenche()
+    LaunchedEffect(state.enPause) {
+        if (!state.enPause) MatchChronoService.demarrer(context)
+    }
+
+    val demarrer = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            permissionNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        viewModel.demarrer()
     }
 
     when (state.ecran) {
         EcranMatch.EN_COURS -> MatchScreen(
             state = state,
-            onDemarrer = viewModel::demarrer,
+            onDemarrer = demarrer,
             onPause = viewModel::mettreEnPause,
             onPeriodeSuivante = viewModel::periodeSuivante,
             onButNous = viewModel::ajouterButNous,
@@ -450,7 +462,7 @@ private fun MatchScreenPreview() {
     CoachFootJeuneTheme {
         MatchScreen(
             state = MatchUiState(
-                adversaire = MatchViewModel.ADVERSAIRE_EXEMPLE,
+                adversaire = MatchSession.ADVERSAIRE_EXEMPLE,
                 tempsEcouleMs = 462_000L,
                 enPause = false,
                 rotationRestanteMs = 18_000L,
@@ -480,7 +492,7 @@ private fun MatchScreenAlertePreview() {
     CoachFootJeuneTheme {
         MatchScreen(
             state = MatchUiState(
-                adversaire = MatchViewModel.ADVERSAIRE_EXEMPLE,
+                adversaire = MatchSession.ADVERSAIRE_EXEMPLE,
                 tempsEcouleMs = 300_000L,
                 enPause = false,
                 rotationRestanteMs = 0L,

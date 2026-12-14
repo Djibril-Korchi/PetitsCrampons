@@ -11,14 +11,19 @@ import com.example.coachfootjeune.data.sync.MatchSyncScheduler
 import com.example.coachfootjeune.data.sync.MatchSyncWorkerFactory
 import com.example.coachfootjeune.domain.repository.MatchRepository
 import com.example.coachfootjeune.domain.usecase.RefreshMatchesUseCase
+import com.example.coachfootjeune.ui.match.MatchSession
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
 
 class AppContainer(
     context: Context,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val appContext = context.applicationContext
+
+    private val applicationScope: CoroutineScope = MainScope()
 
     private val database: AppDatabase by lazy {
         Room.databaseBuilder(appContext, AppDatabase::class.java, DATABASE_NAME).build()
@@ -35,6 +40,8 @@ class AppContainer(
     }
 
     val workerFactory: WorkerFactory = MatchSyncWorkerFactory { RefreshMatchesUseCase(matchRepository) }
+
+    val matchSession: MatchSession by lazy { MatchSession(scope = applicationScope) }
 
     val matchSyncScheduler: MatchSyncScheduler = MatchSyncScheduler { WorkManager.getInstance(appContext) }
 
