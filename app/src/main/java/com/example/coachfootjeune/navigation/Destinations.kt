@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 object Destinations {
     const val CONNEXION = "connexion"
+    const val INSCRIPTION = "inscription"
     const val EFFECTIF = "effectif"
     const val MATCH = "match"
     const val HISTORIQUE = "historique"

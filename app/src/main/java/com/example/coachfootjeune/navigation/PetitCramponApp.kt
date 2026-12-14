@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,7 +19,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.coachfootjeune.ui.history.HistoryRoute
 import com.example.coachfootjeune.ui.home.HomeScreen
+import com.example.coachfootjeune.ui.login.AuthViewModel
 import com.example.coachfootjeune.ui.login.LoginScreen
+import com.example.coachfootjeune.ui.login.RegisterScreen
 import com.example.coachfootjeune.ui.match.MatchScreen
 import com.example.coachfootjeune.ui.players.AddPlayerScreen
 import com.example.coachfootjeune.ui.players.EditPlayerScreen
@@ -28,7 +32,26 @@ import com.example.coachfootjeune.ui.players.PlayersScreen
 fun PetitCramponApp() {
     val playerViewModel: PlayerViewModel = viewModel(factory = PlayerViewModel.Factory)
     val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
+    val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.Factory)
+    val authState by authViewModel.uiState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
+    // Calculée une seule fois : un coach déjà connecté (ex. après rotation) arrive directement sur l'effectif.
+    val startDestination = remember {
+        if (authViewModel.uiState.value.coachConnecte != null) Destinations.EFFECTIF else Destinations.CONNEXION
+    }
+    val allerALAccueil = {
+        navController.navigate(Destinations.EFFECTIF) {
+            popUpTo(navController.graph.id) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
+    val deconnecter = {
+        authViewModel.deconnexion()
+        navController.navigate(Destinations.CONNEXION) {
+            popUpTo(navController.graph.id) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
     val selectOnglet: (OngletAccueil) -> Unit = { onglet ->
         navController.navigate(onglet.route) {
             popUpTo(Destinations.EFFECTIF) { saveState = true }
@@ -37,17 +60,37 @@ fun PetitCramponApp() {
         }
     }
 
-    NavHost(navController = navController, startDestination = Destinations.CONNEXION) {
+    NavHost(navController = navController, startDestination = startDestination) {
         composable(Destinations.CONNEXION) {
-            LoginScreen(onLogin = {
-                navController.navigate(Destinations.EFFECTIF) {
-                    popUpTo(Destinations.CONNEXION) { inclusive = true }
-                    launchSingleTop = true
-                }
-            })
+            LaunchedEffect(authState.coachConnecte) {
+                if (authState.coachConnecte != null) allerALAccueil()
+            }
+            LoginScreen(
+                erreur = authState.erreur,
+                onConnexion = authViewModel::connexion,
+                onAllerInscription = {
+                    authViewModel.effacerErreur()
+                    navController.navigate(Destinations.INSCRIPTION) { launchSingleTop = true }
+                },
+                onSaisie = authViewModel::effacerErreur,
+            )
+        }
+        composable(Destinations.INSCRIPTION) {
+            LaunchedEffect(authState.coachConnecte) {
+                if (authState.coachConnecte != null) allerALAccueil()
+            }
+            RegisterScreen(
+                erreur = authState.erreur,
+                onInscription = authViewModel::inscription,
+                onAllerConnexion = {
+                    authViewModel.effacerErreur()
+                    navController.popBackStack()
+                },
+                onSaisie = authViewModel::effacerErreur,
+            )
         }
         composable(Destinations.EFFECTIF) {
-            HomeScreen(ongletSelectionne = OngletAccueil.EFFECTIF, onSelectOnglet = selectOnglet) {
+            HomeScreen(ongletSelectionne = OngletAccueil.EFFECTIF, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter) {
                 PlayersScreen(
                     joueurs = playerState.joueursActifs,
                     nombrePresents = playerState.joueursPresents.size,
@@ -58,12 +101,12 @@ fun PetitCramponApp() {
             }
         }
         composable(Destinations.MATCH) {
-            HomeScreen(ongletSelectionne = OngletAccueil.MATCH, onSelectOnglet = selectOnglet) {
+            HomeScreen(ongletSelectionne = OngletAccueil.MATCH, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter) {
                 MatchScreen()
             }
         }
         composable(Destinations.HISTORIQUE) {
-            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet) {
+            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter) {
                 HistoryRoute(onOpenMatch = { matchId -> navController.navigate(Destinations.detailMatch(matchId)) })
             }
         }
@@ -73,7 +116,7 @@ fun PetitCramponApp() {
         ) { entry ->
             val matchId = entry.arguments?.getString("matchId")
 
-            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet) {
+            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text("Détail du match n°$matchId", style = MaterialTheme.typography.headlineMedium)
                 }

@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -29,6 +31,7 @@ import com.example.coachfootjeune.navigation.OngletAccueil
 fun HomeScreen(
     ongletSelectionne: OngletAccueil,
     onSelectOnglet: (OngletAccueil) -> Unit,
+    onDeconnexion: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val titre = when (ongletSelectionne) {
@@ -54,9 +57,14 @@ fun HomeScreen(
                         Icon(Icons.Default.SportsSoccer, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     }
                 }
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text("PETIT CRAMPON", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Text(titre, style = MaterialTheme.typography.headlineSmall)
+                }
+                if (onDeconnexion != null) {
+                    IconButton(onClick = onDeconnexion) {
+                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Se déconnecter")
+                    }
                 }
             }
         },
