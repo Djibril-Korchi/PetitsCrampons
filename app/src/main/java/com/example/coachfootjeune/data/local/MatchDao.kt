@@ -22,9 +22,30 @@ interface MatchDao {
     @Upsert
     suspend fun upsertEvents(events: List<MatchEventEntity>)
 
-    @Query("SELECT * FROM event_annotations WHERE eventId = :eventId")
-    suspend fun getAnnotation(eventId: String): EventAnnotationEntity?
+    @Transaction
+    suspend fun upsertMatchesWithEvents(matches: List<MatchEntity>, events: List<MatchEventEntity>) {
+        upsertMatches(matches)
+        upsertEvents(events)
+    }
 
-    @Upsert
-    suspend fun upsertAnnotation(annotation: EventAnnotationEntity)
+    @Query("INSERT OR IGNORE INTO event_annotations (eventId, estEpingle, note) VALUES (:eventId, 0, NULL)")
+    suspend fun insertAnnotationIfAbsent(eventId: String)
+
+    @Query("UPDATE event_annotations SET estEpingle = :pinned WHERE eventId = :eventId")
+    suspend fun updateAnnotationPinned(eventId: String, pinned: Boolean)
+
+    @Query("UPDATE event_annotations SET note = :note WHERE eventId = :eventId")
+    suspend fun updateAnnotationNote(eventId: String, note: String?)
+
+    @Transaction
+    suspend fun setAnnotationPinned(eventId: String, pinned: Boolean) {
+        insertAnnotationIfAbsent(eventId)
+        updateAnnotationPinned(eventId, pinned)
+    }
+
+    @Transaction
+    suspend fun setAnnotationNote(eventId: String, note: String?) {
+        insertAnnotationIfAbsent(eventId)
+        updateAnnotationNote(eventId, note)
+    }
 }

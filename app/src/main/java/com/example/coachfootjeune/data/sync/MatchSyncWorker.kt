@@ -6,6 +6,7 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import com.example.coachfootjeune.domain.usecase.RefreshMatchesUseCase
 import kotlinx.coroutines.CancellationException
+import java.io.IOException
 
 class MatchSyncWorker(
     appContext: Context,
@@ -19,6 +20,9 @@ suspend fun syncMatches(refreshMatches: RefreshMatchesUseCase): ListenableWorker
     refreshMatches()
     ListenableWorker.Result.success()
 } catch (error: Exception) {
-    if (error is CancellationException) throw error
-    ListenableWorker.Result.retry()
+    when (error) {
+        is CancellationException -> throw error
+        is IOException -> ListenableWorker.Result.retry()
+        else -> ListenableWorker.Result.failure()
+    }
 }

@@ -1,5 +1,6 @@
 package com.example.coachfootjeune.data.repository
 
+import com.example.coachfootjeune.data.local.EventAnnotationEntity
 import com.example.coachfootjeune.testing.FakeMatchDao
 import com.example.coachfootjeune.testing.FakeMatchRemoteDataSource
 import com.example.coachfootjeune.testing.matchPlaine
@@ -7,6 +8,7 @@ import com.example.coachfootjeune.testing.matchVoisins
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -99,5 +101,67 @@ class OfflineFirstMatchRepositoryTest {
 
         assertTrue(result.isFailure)
         assertEquals(2, repository.matches.first().size)
+    }
+
+    @Test
+    fun `refresh_remoteMatches_writtenInSingleTransaction`() = runTest {
+        repository.refresh()
+
+        assertEquals(1, dao.refreshTransactionCount)
+        assertEquals(0, dao.writesOutsideTransaction)
+    }
+
+    @Test
+    fun `refresh_remoteFails_noTransactionStarted`() = runTest {
+        remote.shouldFail = true
+
+        runCatching { repository.refresh() }
+
+        assertEquals(0, dao.refreshTransactionCount)
+        assertTrue(dao.matches.value.isEmpty())
+    }
+
+    @Test
+    fun `setEventPinned_noAnnotation_createsPinWithoutNote`() = runTest {
+        repository.setEventPinned("evt-2", true)
+
+        assertEquals(EventAnnotationEntity("evt-2", estEpingle = true, note = null), dao.annotations.value["evt-2"])
+    }
+
+    @Test
+    fun `setEventNote_noAnnotation_createsNoteWithoutPin`() = runTest {
+        repository.setEventNote("evt-2", "À revoir")
+
+        assertEquals(EventAnnotationEntity("evt-2", estEpingle = false, note = "À revoir"), dao.annotations.value["evt-2"])
+    }
+
+    @Test
+    fun `setEventPinned_noteWrittenMeanwhile_keepsNote`() = runTest {
+        dao.annotations.value = mapOf("evt-2" to EventAnnotationEntity("evt-2", note = "Écrite ailleurs"))
+
+        repository.setEventPinned("evt-2", true)
+
+        assertEquals(EventAnnotationEntity("evt-2", estEpingle = true, note = "Écrite ailleurs"), dao.annotations.value["evt-2"])
+    }
+
+    @Test
+    fun `setEventNote_pinWrittenMeanwhile_keepsPin`() = runTest {
+        dao.annotations.value = mapOf("evt-2" to EventAnnotationEntity("evt-2", estEpingle = true))
+
+        repository.setEventNote("evt-2", "À revoir")
+
+        assertEquals(EventAnnotationEntity("evt-2", estEpingle = true, note = "À revoir"), dao.annotations.value["evt-2"])
+    }
+
+    @Test
+    fun `setEventPinned_false_unpinsAndKeepsNote`() = runTest {
+        repository.setEventPinned("evt-2", true)
+        repository.setEventNote("evt-2", "À revoir")
+
+        repository.setEventPinned("evt-2", false)
+
+        val annotation = dao.annotations.value.getValue("evt-2")
+        assertFalse(annotation.estEpingle)
+        assertEquals("À revoir", annotation.note)
     }
 }

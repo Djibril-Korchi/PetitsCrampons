@@ -10,8 +10,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.SerializationException
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.io.IOException
 
 class MatchSyncWorkerTest {
 
@@ -26,13 +28,37 @@ class MatchSyncWorkerTest {
     }
 
     @Test
-    fun `syncMatches_refreshFails_returnsRetry`() = runTest {
-        val repository = FakeMatchRepository().apply { shouldFail = true }
+    fun `syncMatches_networkError_returnsRetry`() = runTest {
+        val repository = FakeMatchRepository().apply {
+            shouldFail = true
+            refreshFailure = IOException("network down")
+        }
 
         val result = syncMatches(RefreshMatchesUseCase(repository))
 
         assertEquals(ListenableWorker.Result.retry(), result)
         assertEquals(1, repository.refreshCount)
+    }
+
+    @Test
+    fun `syncMatches_malformedJson_returnsFailure`() = runTest {
+        val repository = FakeMatchRepository().apply {
+            shouldFail = true
+            refreshFailure = SerializationException("malformed")
+        }
+
+        val result = syncMatches(RefreshMatchesUseCase(repository))
+
+        assertEquals(ListenableWorker.Result.failure(), result)
+    }
+
+    @Test
+    fun `syncMatches_unexpectedError_returnsFailure`() = runTest {
+        val repository = FakeMatchRepository().apply { shouldFail = true }
+
+        val result = syncMatches(RefreshMatchesUseCase(repository))
+
+        assertEquals(ListenableWorker.Result.failure(), result)
     }
 
     @Test(expected = CancellationException::class)

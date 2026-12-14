@@ -1,6 +1,5 @@
 package com.example.coachfootjeune.data.repository
 
-import com.example.coachfootjeune.data.local.EventAnnotationEntity
 import com.example.coachfootjeune.data.local.MatchDao
 import com.example.coachfootjeune.data.local.toDomain
 import com.example.coachfootjeune.data.local.toEntity
@@ -23,17 +22,17 @@ class OfflineFirstMatchRepository(
 
     override suspend fun refresh() {
         val fetched = remote.fetchMatches()
-        dao.upsertMatches(fetched.map { it.toEntity() })
-        dao.upsertEvents(fetched.flatMap { match -> match.evenements.map { it.toEntity() } })
+        dao.upsertMatchesWithEvents(
+            matches = fetched.map { it.toEntity() },
+            events = fetched.flatMap { match -> match.evenements.map { it.toEntity() } },
+        )
     }
 
     override suspend fun setEventPinned(eventId: String, pinned: Boolean) {
-        val current = dao.getAnnotation(eventId) ?: EventAnnotationEntity(eventId)
-        dao.upsertAnnotation(current.copy(estEpingle = pinned))
+        dao.setAnnotationPinned(eventId, pinned)
     }
 
     override suspend fun setEventNote(eventId: String, note: String?) {
-        val current = dao.getAnnotation(eventId) ?: EventAnnotationEntity(eventId)
-        dao.upsertAnnotation(current.copy(note = note))
+        dao.setAnnotationNote(eventId, note)
     }
 }

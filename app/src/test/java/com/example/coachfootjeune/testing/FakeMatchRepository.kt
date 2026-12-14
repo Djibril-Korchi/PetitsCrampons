@@ -13,6 +13,7 @@ class FakeMatchRepository(
 ) : MatchRepository {
     private val stored = MutableStateFlow<List<Match>>(emptyList())
     var shouldFail = false
+    var refreshFailure: Exception = IllegalStateException("refresh failed")
     var refreshCount = 0
         private set
 
@@ -49,7 +50,7 @@ class FakeMatchRepository(
 
     override suspend fun refresh() {
         refreshCount++
-        if (shouldFail) throw IllegalStateException("refresh failed")
+        if (shouldFail) throw refreshFailure
         stored.value = remoteMatches
     }
 }
