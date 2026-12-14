@@ -94,10 +94,10 @@ private fun PlayerRow(
 @Composable
 private fun PlayersScreenPreview() {
     val joueurs = listOf(
-        Player(id = "p-1", prenom = "Yanis", postePrefere = Poste.GARDIEN, estGardien = true),
-        Player(id = "p-2", prenom = "Lina", postePrefere = Poste.DEFENSEUR),
-        Player(id = "p-3", prenom = "Léo", postePrefere = Poste.MILIEU, estPresent = false),
-        Player(id = "p-4", prenom = "Sami", postePrefere = Poste.ATTAQUANT),
+        Player(id = "p-1", prenom = "Yanis", numeroMaillot = 1, postePrefere = Poste.GARDIEN, estGardien = true),
+        Player(id = "p-2", prenom = "Lina", numeroMaillot = 3, postePrefere = Poste.DEFENSEUR),
+        Player(id = "p-3", prenom = "Léo", numeroMaillot = 7, postePrefere = Poste.MILIEU, estPresent = false),
+        Player(id = "p-4", prenom = "Sami", numeroMaillot = 9, postePrefere = Poste.ATTAQUANT),
     )
     CoachFootJeuneTheme {
         PlayersScreen(

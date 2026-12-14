@@ -14,7 +14,7 @@ import com.example.coachfootjeune.ui.history.MatchDetailRoute
 import com.example.coachfootjeune.ui.history.ReviewRoute
 import com.example.coachfootjeune.ui.home.HomeScreen
 import com.example.coachfootjeune.ui.login.LoginScreen
-import com.example.coachfootjeune.ui.match.MatchScreen
+import com.example.coachfootjeune.ui.match.MatchRoute
 import com.example.coachfootjeune.ui.players.AddPlayerScreen
 import com.example.coachfootjeune.ui.players.PlayerViewModel
 import com.example.coachfootjeune.ui.players.PlayersScreen
@@ -53,7 +53,7 @@ fun PetitCramponApp() {
         }
         composable(Destinations.MATCH) {
             HomeScreen(ongletSelectionne = OngletAccueil.MATCH, onSelectOnglet = selectOnglet) {
-                MatchScreen()
+                MatchRoute()
             }
         }
         composable(Destinations.HISTORIQUE) {
@@ -78,8 +78,8 @@ fun PetitCramponApp() {
         }
         composable(Destinations.AJOUT_JOUEUR) {
             AddPlayerScreen(
-                onAjouter = { prenom, poste, gardien ->
-                    playerViewModel.ajouterJoueur(prenom, poste, gardien)
+                onAjouter = { prenom, numero, poste, gardien ->
+                    playerViewModel.ajouterJoueur(prenom, numero, poste, gardien)
                     navController.popBackStack()
                 },
                 onRetour = { navController.popBackStack() },

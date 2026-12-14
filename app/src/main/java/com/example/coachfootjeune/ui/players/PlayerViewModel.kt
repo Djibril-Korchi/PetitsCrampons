@@ -36,8 +36,8 @@ class PlayerViewModel(private val repository: PlayerRepository) : ViewModel() {
         .map { joueurs -> PlayerUiState(joueurs = joueurs) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlayerUiState())
 
-    fun ajouterJoueur(prenom: String, postePrefere: Poste?, estGardien: Boolean) {
-        repository.ajouterJoueur(prenom, postePrefere, estGardien)
+    fun ajouterJoueur(prenom: String, numeroMaillot: Int, postePrefere: Poste?, estGardien: Boolean) {
+        repository.ajouterJoueur(prenom, numeroMaillot, postePrefere, estGardien)
     }
 
     fun changerPresence(joueurId: String, present: Boolean) {

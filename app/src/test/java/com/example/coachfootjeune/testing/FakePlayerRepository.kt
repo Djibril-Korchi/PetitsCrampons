@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakePlayerRepository(initial: List<Player> = emptyList()) : PlayerRepository {
     override val joueurs = MutableStateFlow(initial)
 
-    override fun ajouterJoueur(prenom: String, postePrefere: Poste?, estGardien: Boolean) {
-        joueurs.value = joueurs.value + Player(id = "p-${joueurs.value.size + 1}", prenom = prenom)
+    override fun ajouterJoueur(prenom: String, numeroMaillot: Int, postePrefere: Poste?, estGardien: Boolean) {
+        joueurs.value = joueurs.value + Player(id = "p-${joueurs.value.size + 1}", prenom = prenom, numeroMaillot = numeroMaillot)
     }
 
     override fun changerPresence(joueurId: String, present: Boolean) = modifier(joueurId) { it.copy(estPresent = present) }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
@@ -20,17 +21,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.coachfootjeune.R
 import com.example.coachfootjeune.domain.model.Poste
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
 
 @Composable
 fun AddPlayerScreen(
-    onAjouter: (prenom: String, poste: Poste?, estGardien: Boolean) -> Unit,
+    onAjouter: (prenom: String, numeroMaillot: Int, poste: Poste?, estGardien: Boolean) -> Unit,
     onRetour: () -> Unit,
 ){
     val prenom = remember { mutableStateOf("") }
+    val numero = remember { mutableStateOf("") }
+    val erreurNumero = remember { mutableStateOf(false) }
     val poste = remember { mutableStateOf<Poste?>(null) }
     val estGardien = remember { mutableStateOf(false) }
     val erreurPrenom = remember { mutableStateOf(false) }
@@ -52,6 +58,19 @@ fun AddPlayerScreen(
             isError = erreurPrenom.value,
             supportingText = { if (erreurPrenom.value) Text("Le prénom est obligatoire") },
             singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = numero.value,
+            onValueChange = { saisie ->
+                numero.value = saisie.filter { it.isDigit() }.take(NUMERO_MAILLOT_LONGUEUR_MAX)
+                erreurNumero.value = false
+            },
+            label = { Text(stringResource(R.string.joueur_numero_label)) },
+            isError = erreurNumero.value,
+            supportingText = { if (erreurNumero.value) Text(stringResource(R.string.joueur_numero_erreur)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
         )
         Text("Poste préféré", style = MaterialTheme.typography.labelLarge)
@@ -93,8 +112,10 @@ fun AddPlayerScreen(
                     val prenomPropre = prenom.value.trim()
                     erreurPrenom.value = prenomPropre.isEmpty()
                     erreurPoste.value = poste.value == null
-                    if (!erreurPrenom.value && !erreurPoste.value) {
-                        onAjouter(prenomPropre, poste.value, estGardien.value)
+                    val numeroValide = numero.value.toIntOrNull()?.takeIf { it >= 1 }
+                    erreurNumero.value = numeroValide == null
+                    if (!erreurPrenom.value && !erreurPoste.value && numeroValide != null) {
+                        onAjouter(prenomPropre, numeroValide, poste.value, estGardien.value)
                     }
                 },
                 modifier = Modifier.weight(1f),
@@ -110,6 +131,8 @@ fun AddPlayerScreen(
 @Composable
 private fun AddPlayerScreenPreview() {
     CoachFootJeuneTheme {
-        AddPlayerScreen(onAjouter = { _, _, _ -> }, onRetour = {})
+        AddPlayerScreen(onAjouter = { _, _, _, _ -> }, onRetour = {})
     }
 }
+
+private const val NUMERO_MAILLOT_LONGUEUR_MAX = 2

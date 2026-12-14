@@ -1,12 +1,20 @@
 package com.example.coachfootjeune.di
 
 import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import androidx.work.WorkManager
 import androidx.work.WorkerFactory
+import com.example.coachfootjeune.BuildConfig
 import com.example.coachfootjeune.data.local.AppDatabase
+import com.example.coachfootjeune.data.local.DataStoreSyncStateStore
 import com.example.coachfootjeune.data.local.MIGRATION_1_2
+import com.example.coachfootjeune.data.local.SyncStateStore
 import com.example.coachfootjeune.data.network.JsonMatchRemoteDataSource
+import com.example.coachfootjeune.data.network.MatchApiClient
+import com.example.coachfootjeune.data.network.MatchRemoteDataSource
+import com.example.coachfootjeune.data.network.RetrofitMatchRemoteDataSource
 import com.example.coachfootjeune.data.repository.InMemoryPlayerRepository
 import com.example.coachfootjeune.data.repository.OfflineFirstMatchRepository
 import com.example.coachfootjeune.data.sync.MatchSyncScheduler
@@ -19,7 +27,7 @@ import kotlinx.coroutines.Dispatchers
 
 class AppContainer(
     context: Context,
-    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val appContext = context.applicationContext
 
@@ -29,13 +37,30 @@ class AppContainer(
             .build()
     }
 
+    private val syncStateStore: SyncStateStore by lazy {
+        DataStoreSyncStateStore(
+            PreferenceDataStoreFactory.create(produceFile = { appContext.preferencesDataStoreFile(SYNC_DATASTORE_NAME) }),
+        )
+    }
+
+    private val matchRemoteDataSource: MatchRemoteDataSource by lazy {
+        if (AppConfig.DEBUG) {
+            JsonMatchRemoteDataSource(
+                readJson = { appContext.assets.open(MATCHES_ASSET).bufferedReader().use { it.readText() } },
+                ioDispatcher = ioDispatcher,
+            )
+        } else {
+            RetrofitMatchRemoteDataSource(
+                MatchApiClient.createMatchApiService(BuildConfig.API_BASE_URL, enableLogging = BuildConfig.DEBUG),
+            )
+        }
+    }
+
     val matchRepository: MatchRepository by lazy {
         OfflineFirstMatchRepository(
             dao = database.matchDao(),
-            remote = JsonMatchRemoteDataSource(
-                readJson = { appContext.assets.open(MATCHES_ASSET).bufferedReader().use { it.readText() } },
-                ioDispatcher = ioDispatcher,
-            ),
+            remote = matchRemoteDataSource,
+            syncState = syncStateStore,
         )
     }
 
@@ -48,5 +73,6 @@ class AppContainer(
     private companion object {
         const val DATABASE_NAME = "coach_foot.db"
         const val MATCHES_ASSET = "matchs.json"
+        const val SYNC_DATASTORE_NAME = "sync_state"
     }
 }

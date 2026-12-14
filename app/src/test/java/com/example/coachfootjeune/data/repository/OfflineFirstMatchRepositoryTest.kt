@@ -3,6 +3,7 @@ package com.example.coachfootjeune.data.repository
 import com.example.coachfootjeune.data.local.EventAnnotationEntity
 import com.example.coachfootjeune.testing.FakeMatchDao
 import com.example.coachfootjeune.testing.FakeMatchRemoteDataSource
+import com.example.coachfootjeune.testing.FakeSyncStateStore
 import com.example.coachfootjeune.testing.matchPlaine
 import com.example.coachfootjeune.testing.matchVoisins
 import kotlinx.coroutines.flow.first
@@ -12,12 +13,17 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
 class OfflineFirstMatchRepositoryTest {
 
     private val dao = FakeMatchDao()
     private val remote = FakeMatchRemoteDataSource(listOf(matchPlaine, matchVoisins))
-    private val repository = OfflineFirstMatchRepository(dao, remote)
+    private val syncState = FakeSyncStateStore()
+    private val now = Instant.parse("2026-12-14T10:00:00Z")
+    private val repository = OfflineFirstMatchRepository(dao, remote, syncState, Clock.fixed(now, ZoneOffset.UTC))
 
     @Test
     fun `matches_beforeRefresh_isEmpty`() = runTest {
@@ -163,5 +169,63 @@ class OfflineFirstMatchRepositoryTest {
         val annotation = dao.annotations.value.getValue("evt-2")
         assertFalse(annotation.estEpingle)
         assertEquals("À revoir", annotation.note)
+    }
+
+    @Test
+    fun `refresh_firstSync_fetchesAllEventsWithoutSince`() = runTest {
+        repository.refresh()
+
+        assertEquals(listOf(matchPlaine.id to null, matchVoisins.id to null), remote.fetchMatchCalls)
+    }
+
+    @Test
+    fun `refresh_success_savesSyncStartTime`() = runTest {
+        repository.refresh()
+
+        assertEquals(now, syncState.lastSyncAt)
+    }
+
+    @Test
+    fun `refresh_remoteFails_keepsPreviousSyncTime`() = runTest {
+        val previous = Instant.parse("2026-12-13T08:00:00Z")
+        syncState.lastSyncAt = previous
+        remote.shouldFail = true
+
+        runCatching { repository.refresh() }
+
+        assertEquals(previous, syncState.lastSyncAt)
+    }
+
+    @Test
+    fun `refresh_knownMatch_passesLastSyncAsSince`() = runTest {
+        repository.refresh()
+        remote.fetchMatchCalls.clear()
+
+        repository.refresh()
+
+        assertEquals(listOf(matchPlaine.id to now, matchVoisins.id to now), remote.fetchMatchCalls)
+    }
+
+    @Test
+    fun `refresh_newMatchAfterSync_fetchesItWithoutSince`() = runTest {
+        remote.matches = listOf(matchPlaine)
+        repository.refresh()
+        remote.matches = listOf(matchPlaine, matchVoisins)
+        remote.fetchMatchCalls.clear()
+
+        repository.refresh()
+
+        assertEquals(listOf(matchPlaine.id to now, matchVoisins.id to null), remote.fetchMatchCalls)
+    }
+
+    @Test
+    fun `refresh_matchDetailsInvalid_storesMatchHeader`() = runTest {
+        remote.missingDetails = setOf(matchVoisins.id)
+
+        repository.refresh()
+
+        val stored = repository.observeMatch(matchVoisins.id).first()!!
+        assertEquals(matchVoisins.adversaire, stored.adversaire)
+        assertTrue(stored.evenements.isEmpty())
     }
 }

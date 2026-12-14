@@ -29,6 +29,6 @@ val matchPlaine = Match(
 )
 
 val joueursTest = listOf(
-    Player(id = "p-7", prenom = "Léo"),
-    Player(id = "p-12", prenom = "Hugo", estArchive = true),
+    Player(id = "p-7", prenom = "Léo", numeroMaillot = 7),
+    Player(id = "p-12", prenom = "Hugo", numeroMaillot = 14, estArchive = true),
 )

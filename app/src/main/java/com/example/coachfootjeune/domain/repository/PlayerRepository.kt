@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface PlayerRepository {
     val joueurs: Flow<List<Player>>
-    fun ajouterJoueur(prenom: String, postePrefere: Poste?, estGardien: Boolean)
+    fun ajouterJoueur(prenom: String, numeroMaillot: Int, postePrefere: Poste?, estGardien: Boolean)
     fun changerPresence(joueurId: String, present: Boolean)
     fun archiverJoueur(joueurId: String)
     fun modifierJoueur(joueur: Player)

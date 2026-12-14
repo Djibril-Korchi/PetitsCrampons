@@ -38,6 +38,8 @@ class FakeMatchDao : MatchDao {
     override fun observeMatchWithEvents(matchId: String): Flow<MatchWithEvents?> =
         observeMatchesWithEvents().map { rows -> rows.firstOrNull { it.match.id == matchId } }
 
+    override suspend fun getMatchIds(): List<String> = matches.value.keys.toList()
+
     override suspend fun upsertMatches(matches: List<MatchEntity>) {
         if (!inTransaction) writesOutsideTransaction++
         this.matches.value = this.matches.value + matches.associateBy { it.id }

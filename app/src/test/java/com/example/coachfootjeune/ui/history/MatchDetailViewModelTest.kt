@@ -84,7 +84,7 @@ class MatchDetailViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         advanceUntilIdle()
 
-        playerRepository.modifierJoueur(Player(id = "p-7", prenom = "Léon"))
+        playerRepository.modifierJoueur(Player(id = "p-7", prenom = "Léon", numeroMaillot = 7))
         advanceUntilIdle()
 
         assertEquals("Léon", viewModel.uiState.value.timeline.first().joueurNom)

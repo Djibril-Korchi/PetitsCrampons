@@ -16,6 +16,9 @@ interface MatchDao {
     @Query("SELECT * FROM matches WHERE id = :matchId")
     fun observeMatchWithEvents(matchId: String): Flow<MatchWithEvents?>
 
+    @Query("SELECT id FROM matches")
+    suspend fun getMatchIds(): List<String>
+
     @Upsert
     suspend fun upsertMatches(matches: List<MatchEntity>)
 
