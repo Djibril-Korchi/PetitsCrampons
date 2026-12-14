@@ -39,6 +39,7 @@ class MatchSyncWorkerTest {
     fun `syncMatches_cancelled_rethrowsCancellation`() = runTest {
         val repository = object : MatchRepository {
             override val matches = emptyFlow<List<Match>>()
+            override fun observeMatch(matchId: String) = emptyFlow<Match?>()
             override suspend fun refresh() = throw CancellationException("cancelled")
         }
 

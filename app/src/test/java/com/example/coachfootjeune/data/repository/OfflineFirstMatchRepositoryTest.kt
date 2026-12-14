@@ -7,6 +7,7 @@ import com.example.coachfootjeune.testing.matchVoisins
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -26,6 +27,20 @@ class OfflineFirstMatchRepositoryTest {
         repository.refresh()
 
         assertEquals(listOf(matchVoisins, matchPlaine), repository.matches.first())
+    }
+
+    @Test
+    fun `observeMatch_existingId_returnsMatchWithEvents`() = runTest {
+        repository.refresh()
+
+        assertEquals(matchVoisins, repository.observeMatch(matchVoisins.id).first())
+    }
+
+    @Test
+    fun `observeMatch_unknownId_returnsNull`() = runTest {
+        repository.refresh()
+
+        assertNull(repository.observeMatch("m-inconnu").first())
     }
 
     @Test

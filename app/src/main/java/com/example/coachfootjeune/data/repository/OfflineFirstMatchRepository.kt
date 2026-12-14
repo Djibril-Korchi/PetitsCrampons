@@ -17,6 +17,9 @@ class OfflineFirstMatchRepository(
     override val matches: Flow<List<Match>> =
         dao.observeMatchesWithEvents().map { rows -> rows.map { it.toDomain() } }
 
+    override fun observeMatch(matchId: String): Flow<Match?> =
+        dao.observeMatchWithEvents(matchId).map { it?.toDomain() }
+
     override suspend fun refresh() {
         val fetched = remote.fetchMatches()
         dao.upsertMatches(fetched.map { it.toEntity() })

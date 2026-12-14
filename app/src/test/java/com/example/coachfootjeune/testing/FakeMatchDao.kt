@@ -7,6 +7,7 @@ import com.example.coachfootjeune.data.local.MatchWithEvents
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 
 class FakeMatchDao : MatchDao {
     val matches = MutableStateFlow<Map<String, MatchEntity>>(emptyMap())
@@ -18,6 +19,9 @@ class FakeMatchDao : MatchDao {
                 MatchWithEvents(match, eventRows.values.filter { it.matchId == match.id })
             }
         }
+
+    override fun observeMatchWithEvents(matchId: String): Flow<MatchWithEvents?> =
+        observeMatchesWithEvents().map { rows -> rows.firstOrNull { it.match.id == matchId } }
 
     override suspend fun upsertMatches(matches: List<MatchEntity>) {
         this.matches.value = this.matches.value + matches.associateBy { it.id }

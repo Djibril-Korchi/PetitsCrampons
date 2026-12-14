@@ -16,4 +16,24 @@
     <string name="history_error_load">Impossible de synchroniser les matchs</string>
     <string name="history_retry">Réessayer</string>
     <string name="history_loading">Chargement des matchs</string>
+    <string name="match_detail_title">%1$s · %2$d – %3$d</string>
+    <string name="match_detail_back">Retour à l\'historique</string>
+    <string name="match_detail_minute">%d′</string>
+    <string name="match_detail_score_nous">Nous %1$d – %2$d</string>
+    <string name="match_detail_event_with_player">%1$s · %2$s</string>
+    <string name="match_detail_empty">Aucun événement pour ce match</string>
+    <string name="match_detail_not_found">Match introuvable</string>
+    <string name="match_detail_error_load">Impossible de charger le match</string>
+    <string name="match_detail_loading">Chargement du match</string>
+
+    <string name="event_but">But</string>
+    <string name="event_but_adverse">But adverse</string>
+    <string name="event_faute">Faute</string>
+    <string name="event_faute_adverse">Faute adverse</string>
+    <string name="event_changement">Changement</string>
+    <string name="event_changement_adverse">Changement adverse</string>
+    <string name="event_blessure">Blessure</string>
+    <string name="event_blessure_adverse">Blessure adverse</string>
+    <string name="event_debut_periode">Début de période</string>
+    <string name="event_fin_periode">Fin de période</string>
 </resources>

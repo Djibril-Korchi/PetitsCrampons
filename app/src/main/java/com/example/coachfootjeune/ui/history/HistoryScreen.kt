@@ -33,10 +33,6 @@ import com.example.coachfootjeune.domain.model.Match
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
 import com.example.coachfootjeune.ui.theme.Dimens
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-private val matchDateFormatter = DateTimeFormatter.ofPattern("EEE d MMM", Locale.FRENCH)
 
 @Composable
 fun HistoryRoute(
@@ -88,7 +84,7 @@ private fun HistoryList(matches: List<Match>, onOpenMatch: (String) -> Unit) {
 
 @Composable
 private fun MatchCard(match: Match, onClick: () -> Unit) {
-    val date = match.date.format(matchDateFormatter).replaceFirstChar { it.titlecase(Locale.FRENCH) }
+    val date = formatMatchDate(match.date)
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.minTouchTarget)) {
         Column(modifier = Modifier.padding(Dimens.spacingMedium)) {
             Text(

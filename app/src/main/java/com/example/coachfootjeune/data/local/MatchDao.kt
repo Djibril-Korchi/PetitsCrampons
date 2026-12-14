@@ -12,6 +12,10 @@ interface MatchDao {
     @Query("SELECT * FROM matches ORDER BY date DESC")
     fun observeMatchesWithEvents(): Flow<List<MatchWithEvents>>
 
+    @Transaction
+    @Query("SELECT * FROM matches WHERE id = :matchId")
+    fun observeMatchWithEvents(matchId: String): Flow<MatchWithEvents?>
+
     @Upsert
     suspend fun upsertMatches(matches: List<MatchEntity>)
 

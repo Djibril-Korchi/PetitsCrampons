@@ -11,7 +11,8 @@ object Destinations {
     const val EFFECTIF = "effectif"
     const val MATCH = "match"
     const val HISTORIQUE = "historique"
-    const val DETAIL_MATCH = "detail/{matchId}"
+    const val ARG_MATCH_ID = "matchId"
+    const val DETAIL_MATCH = "detail/{$ARG_MATCH_ID}"
     const val AJOUT_JOUEUR = "ajout_joueur"
 
     fun detailMatch(matchId: String) = "detail/$matchId"
