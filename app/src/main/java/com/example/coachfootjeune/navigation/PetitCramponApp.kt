@@ -17,6 +17,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.coachfootjeune.ui.composition.CompositionRoute
 import com.example.coachfootjeune.ui.history.HistoryRoute
 import com.example.coachfootjeune.ui.home.HomeScreen
 import com.example.coachfootjeune.ui.login.AuthViewModel
@@ -97,6 +98,7 @@ fun PetitCramponApp() {
                     onChangerPresence = playerViewModel::changerPresence,
                     onAjouter = { navController.navigate(Destinations.AJOUT_JOUEUR) },
                     onOuvrirJoueur = { joueurId -> navController.navigate(Destinations.modifierJoueur(joueurId)) },
+                    onComposition = { navController.navigate(Destinations.COMPOSITION) { launchSingleTop = true } },
                 )
             }
         }
@@ -121,6 +123,9 @@ fun PetitCramponApp() {
                     Text("Détail du match n°$matchId", style = MaterialTheme.typography.headlineMedium)
                 }
             }
+        }
+        composable(Destinations.COMPOSITION) {
+            CompositionRoute(onRetour = { navController.popBackStack() })
         }
         composable(Destinations.AJOUT_JOUEUR) {
             AddPlayerScreen(

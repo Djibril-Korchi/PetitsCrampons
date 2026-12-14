@@ -30,6 +30,7 @@ fun PlayersScreen(
     onChangerPresence: (String, Boolean) -> Unit,
     onAjouter: () -> Unit = {},
     onOuvrirJoueur: (String) -> Unit = {},
+    onComposition: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -41,6 +42,9 @@ fun PlayersScreen(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
+            TextButton(onClick = onComposition) {
+                Text("Composition")
+            }
             TextButton(onClick = onAjouter) {
                 Text("+ Ajouter")
             }
