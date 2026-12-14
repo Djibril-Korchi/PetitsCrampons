@@ -89,4 +89,71 @@ class MatchDetailViewModelTest {
 
         assertEquals("Léon", viewModel.uiState.value.timeline.first().joueurNom)
     }
+
+    @Test
+    fun `uiState_default_hasNoFilterAndListsPlayers`() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(FiltreType.TOUT, state.filtreType)
+        assertNull(state.filtreJoueurId)
+        assertEquals(listOf(JoueurFiltrable("p-12", "Hugo"), JoueurFiltrable("p-7", "Léo")), state.joueursFiltrables)
+    }
+
+    @Test
+    fun `selectFiltreType_buts_keepsOnlyGoals`() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.selectFiltreType(FiltreType.BUTS)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(FiltreType.BUTS, state.filtreType)
+        assertEquals(listOf("evt-1"), state.timeline.map { it.eventId })
+    }
+
+    @Test
+    fun `selectFiltreJoueur_player_keepsOnlyPlayerEventsAndKeepsPlayerList`() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.selectFiltreJoueur("p-12")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals("p-12", state.filtreJoueurId)
+        assertEquals(listOf("evt-2"), state.timeline.map { it.eventId })
+        assertEquals(2, state.joueursFiltrables.size)
+    }
+
+    @Test
+    fun `selectFiltres_noMatchingEvent_returnsEmptyTimelineButKeepsMatch`() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.selectFiltreType(FiltreType.BUTS)
+        viewModel.selectFiltreJoueur("p-12")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.timeline.isEmpty())
+        assertEquals(matchVoisins, state.match)
+    }
+
+    @Test
+    fun `selectFiltreJoueur_null_resetsPlayerFilter`() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        viewModel.selectFiltreJoueur("p-7")
+        advanceUntilIdle()
+
+        viewModel.selectFiltreJoueur(null)
+        advanceUntilIdle()
+
+        assertEquals(matchVoisins.evenements.size, viewModel.uiState.value.timeline.size)
+    }
 }

@@ -2,6 +2,7 @@ package com.example.coachfootjeune.ui.history
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,11 +18,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +36,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -43,6 +52,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.coachfootjeune.R
 import com.example.coachfootjeune.domain.model.EventType
 import com.example.coachfootjeune.domain.model.Match
+import com.example.coachfootjeune.domain.model.MatchEvent
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
 import com.example.coachfootjeune.ui.theme.Dimens
 import java.time.LocalDate
@@ -58,7 +68,13 @@ fun MatchDetailRoute(
     viewModel: MatchDetailViewModel = viewModel(factory = MatchDetailViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    MatchDetailScreen(state = state, onBack = onBack, modifier = modifier)
+    MatchDetailScreen(
+        state = state,
+        onBack = onBack,
+        onSelectFiltreType = viewModel::selectFiltreType,
+        onSelectFiltreJoueur = viewModel::selectFiltreJoueur,
+        modifier = modifier,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,6 +82,8 @@ fun MatchDetailRoute(
 fun MatchDetailScreen(
     state: MatchDetailUiState,
     onBack: () -> Unit,
+    onSelectFiltreType: (FiltreType) -> Unit,
+    onSelectFiltreJoueur: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -84,10 +102,22 @@ fun MatchDetailScreen(
             )
         },
     ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+        Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            val match = state.match
+            if (match != null && match.evenements.isNotEmpty()) {
+                FilterBar(
+                    filtreType = state.filtreType,
+                    filtreJoueurId = state.filtreJoueurId,
+                    joueurs = state.joueursFiltrables,
+                    onSelectFiltreType = onSelectFiltreType,
+                    onSelectFiltreJoueur = onSelectFiltreJoueur,
+                )
+            }
             when {
-                state.match != null && state.timeline.isNotEmpty() -> Timeline(items = state.timeline)
-                state.match != null -> DetailMessage(text = stringResource(R.string.match_detail_empty))
+                match != null && state.timeline.isNotEmpty() -> Timeline(items = state.timeline)
+                match != null && match.evenements.isNotEmpty() ->
+                    DetailMessage(text = stringResource(R.string.match_detail_filter_empty))
+                match != null -> DetailMessage(text = stringResource(R.string.match_detail_empty))
                 state.loading -> DetailLoading()
                 state.error == MatchDetailError.INTROUVABLE ->
                     DetailMessage(text = stringResource(R.string.match_detail_not_found))
@@ -98,6 +128,79 @@ fun MatchDetailScreen(
             }
         }
     }
+}
+
+@Composable
+private fun FilterBar(
+    filtreType: FiltreType,
+    filtreJoueurId: String?,
+    joueurs: List<JoueurFiltrable>,
+    onSelectFiltreType: (FiltreType) -> Unit,
+    onSelectFiltreJoueur: (String?) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = Dimens.spacingLarge),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
+    ) {
+        FiltreType.entries.forEach { type ->
+            FilterChip(
+                selected = type == filtreType,
+                onClick = { onSelectFiltreType(type) },
+                label = { Text(stringResource(filtreLabel(type))) },
+            )
+        }
+        if (joueurs.isNotEmpty()) {
+            PlayerFilterChip(joueurs = joueurs, filtreJoueurId = filtreJoueurId, onSelectFiltreJoueur = onSelectFiltreJoueur)
+        }
+    }
+}
+
+@Composable
+private fun PlayerFilterChip(
+    joueurs: List<JoueurFiltrable>,
+    filtreJoueurId: String?,
+    onSelectFiltreJoueur: (String?) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selection = joueurs.firstOrNull { it.id == filtreJoueurId }
+    Box {
+        FilterChip(
+            selected = selection != null,
+            onClick = { expanded = true },
+            label = { Text(selection?.nom ?: stringResource(R.string.filter_joueur)) },
+            trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.filter_tous_joueurs)) },
+                onClick = {
+                    onSelectFiltreJoueur(null)
+                    expanded = false
+                },
+            )
+            joueurs.forEach { joueur ->
+                DropdownMenuItem(
+                    text = { Text(joueur.nom) },
+                    onClick = {
+                        onSelectFiltreJoueur(joueur.id)
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+@StringRes
+private fun filtreLabel(type: FiltreType): Int = when (type) {
+    FiltreType.TOUT -> R.string.filter_tout
+    FiltreType.BUTS -> R.string.filter_buts
+    FiltreType.FAUTES -> R.string.filter_fautes
+    FiltreType.CHANGEMENTS -> R.string.filter_changements
+    FiltreType.BLESSURES -> R.string.filter_blessures
 }
 
 @Composable
@@ -240,11 +343,24 @@ private val previewTimeline = listOf(
     TimelineItem("e5", 27, EventType.BUT, adverse = false, joueurNom = "Inès", scoreEquipe = 2, scoreAdversaire = 1),
 )
 
+private val previewEvents = previewTimeline.map {
+    MatchEvent(id = it.eventId, matchId = previewMatch.id, minute = it.minute, type = it.type)
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun MatchDetailScreenPreview() {
     CoachFootJeuneTheme {
-        MatchDetailScreen(state = MatchDetailUiState(match = previewMatch, timeline = previewTimeline), onBack = {})
+        MatchDetailScreen(
+            state = MatchDetailUiState(
+                match = previewMatch.copy(evenements = previewEvents),
+                timeline = previewTimeline,
+                joueursFiltrables = listOf(JoueurFiltrable("p-7", "Léo"), JoueurFiltrable("p-8", "Inès")),
+            ),
+            onBack = {},
+            onSelectFiltreType = {},
+            onSelectFiltreJoueur = {},
+        )
     }
 }
 
@@ -252,6 +368,11 @@ private fun MatchDetailScreenPreview() {
 @Composable
 private fun MatchDetailScreenNotFoundPreview() {
     CoachFootJeuneTheme {
-        MatchDetailScreen(state = MatchDetailUiState(error = MatchDetailError.INTROUVABLE), onBack = {})
+        MatchDetailScreen(
+            state = MatchDetailUiState(error = MatchDetailError.INTROUVABLE),
+            onBack = {},
+            onSelectFiltreType = {},
+            onSelectFiltreJoueur = {},
+        )
     }
 }

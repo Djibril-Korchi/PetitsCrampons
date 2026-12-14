@@ -12,6 +12,7 @@ data class TimelineItem(
     val minute: Int,
     val type: EventType,
     val adverse: Boolean,
+    val joueurId: String? = null,
     val joueurNom: String? = null,
     val commentaire: String? = null,
     val scoreEquipe: Int? = null,
@@ -21,6 +22,9 @@ data class TimelineItem(
 data class MatchDetailUiState(
     val match: Match? = null,
     val timeline: List<TimelineItem> = emptyList(),
+    val filtreType: FiltreType = FiltreType.TOUT,
+    val filtreJoueurId: String? = null,
+    val joueursFiltrables: List<JoueurFiltrable> = emptyList(),
     val loading: Boolean = false,
     val error: MatchDetailError? = null,
 )
@@ -40,6 +44,7 @@ fun buildTimeline(match: Match, joueurs: List<Player>): List<TimelineItem> {
             minute = event.minute,
             type = event.type,
             adverse = event.equipe == Equipe.ADVERSAIRE,
+            joueurId = event.joueurId,
             joueurNom = event.joueurId?.let { prenoms[it] },
             commentaire = event.commentaire,
             scoreEquipe = scoreEquipe.takeIf { estBut },

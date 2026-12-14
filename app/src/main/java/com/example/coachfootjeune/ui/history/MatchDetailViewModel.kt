@@ -10,11 +10,13 @@ import com.example.coachfootjeune.CoachFootApplication
 import com.example.coachfootjeune.domain.usecase.ObserveMatchUseCase
 import com.example.coachfootjeune.domain.usecase.ObservePlayersUseCase
 import com.example.coachfootjeune.navigation.Destinations
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 
 class MatchDetailViewModel(
     matchId: String,
@@ -22,15 +24,38 @@ class MatchDetailViewModel(
     observePlayers: ObservePlayersUseCase,
 ) : ViewModel() {
 
-    val uiState: StateFlow<MatchDetailUiState> = combine(observeMatch(matchId), observePlayers()) { match, joueurs ->
+    private data class Filtres(val type: FiltreType = FiltreType.TOUT, val joueurId: String? = null)
+
+    private val _filtres = MutableStateFlow(Filtres())
+
+    val uiState: StateFlow<MatchDetailUiState> = combine(
+        observeMatch(matchId),
+        observePlayers(),
+        _filtres,
+    ) { match, joueurs, filtres ->
         if (match == null) {
             MatchDetailUiState(error = MatchDetailError.INTROUVABLE)
         } else {
-            MatchDetailUiState(match = match, timeline = buildTimeline(match, joueurs))
+            val timeline = buildTimeline(match, joueurs)
+            MatchDetailUiState(
+                match = match,
+                timeline = filterTimeline(timeline, filtres.type, filtres.joueurId),
+                filtreType = filtres.type,
+                filtreJoueurId = filtres.joueurId,
+                joueursFiltrables = joueursFiltrables(timeline),
+            )
         }
     }
         .catch { emit(MatchDetailUiState(error = MatchDetailError.CHARGEMENT)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MatchDetailUiState(loading = true))
+
+    fun selectFiltreType(type: FiltreType) {
+        _filtres.update { it.copy(type = type) }
+    }
+
+    fun selectFiltreJoueur(joueurId: String?) {
+        _filtres.update { it.copy(joueurId = joueurId) }
+    }
 
     companion object {
         val Factory = viewModelFactory {

@@ -36,4 +36,12 @@
     <string name="event_blessure_adverse">Blessure adverse</string>
     <string name="event_debut_periode">Début de période</string>
     <string name="event_fin_periode">Fin de période</string>
+    <string name="match_detail_filter_empty">Aucun événement pour ce filtre</string>
+    <string name="filter_tout">Tout</string>
+    <string name="filter_buts">Buts</string>
+    <string name="filter_fautes">Fautes</string>
+    <string name="filter_changements">Changements</string>
+    <string name="filter_blessures">Blessures</string>
+    <string name="filter_joueur">Joueur</string>
+    <string name="filter_tous_joueurs">Tous les joueurs</string>
 </resources>
