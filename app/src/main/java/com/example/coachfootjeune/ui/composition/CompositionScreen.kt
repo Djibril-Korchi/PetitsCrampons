@@ -545,15 +545,15 @@ private class EtatGlisser {
 }
 
 private val joueursApercu = listOf(
-    Player(id = "p-1", prenom = "Yanis", postePrefere = Poste.GARDIEN, estGardien = true),
-    Player(id = "p-2", prenom = "Tom", postePrefere = Poste.GARDIEN, estGardien = true),
-    Player(id = "p-3", prenom = "Lina", postePrefere = Poste.DEFENSEUR),
-    Player(id = "p-4", prenom = "Adam", postePrefere = Poste.DEFENSEUR),
-    Player(id = "p-5", prenom = "Jade", postePrefere = Poste.DEFENSEUR),
-    Player(id = "p-7", prenom = "Léo", postePrefere = Poste.MILIEU),
-    Player(id = "p-8", prenom = "Inès", postePrefere = Poste.MILIEU),
-    Player(id = "p-9", prenom = "Ilyès", postePrefere = Poste.MILIEU),
-    Player(id = "p-10", prenom = "Sami", postePrefere = Poste.ATTAQUANT),
+    Player(id = "p-1", prenom = "Yanis", numeroMaillot = 1, postePrefere = Poste.GARDIEN, estGardien = true),
+    Player(id = "p-2", prenom = "Tom", numeroMaillot = 2, postePrefere = Poste.GARDIEN, estGardien = true),
+    Player(id = "p-3", prenom = "Lina", numeroMaillot = 3, postePrefere = Poste.DEFENSEUR),
+    Player(id = "p-4", prenom = "Adam", numeroMaillot = 4, postePrefere = Poste.DEFENSEUR),
+    Player(id = "p-5", prenom = "Jade", numeroMaillot = 5, postePrefere = Poste.DEFENSEUR),
+    Player(id = "p-7", prenom = "Léo", numeroMaillot = 7, postePrefere = Poste.MILIEU),
+    Player(id = "p-8", prenom = "Inès", numeroMaillot = 8, postePrefere = Poste.MILIEU),
+    Player(id = "p-9", prenom = "Ilyès", numeroMaillot = 9, postePrefere = Poste.MILIEU),
+    Player(id = "p-10", prenom = "Sami", numeroMaillot = 10, postePrefere = Poste.ATTAQUANT),
 )
 
 private fun etatApercu(dispositif: Dispositif, titulaires: List<Player?>): CompositionUiState {

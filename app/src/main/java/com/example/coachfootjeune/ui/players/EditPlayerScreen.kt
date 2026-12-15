@@ -151,7 +151,7 @@ fun EditPlayerScreen(
 private fun EditPlayerScreenPreview() {
     CoachFootJeuneTheme {
         EditPlayerScreen(
-            joueur = Player(id = "p-3", prenom = "Lina", postePrefere = Poste.DEFENSEUR),
+            joueur = Player(id = "p-3", prenom = "Lina", numeroMaillot = 3, postePrefere = Poste.DEFENSEUR),
             onEnregistrer = {},
             onArchiver = {},
             onRetour = {},

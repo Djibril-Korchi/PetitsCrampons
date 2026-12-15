@@ -26,12 +26,12 @@ class CompositionViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val yanis = Player(id = "p-1", prenom = "Yanis", postePrefere = Poste.GARDIEN, estGardien = true)
-    private val lina = Player(id = "p-2", prenom = "Lina", postePrefere = Poste.DEFENSEUR)
-    private val leo = Player(id = "p-3", prenom = "Léo", postePrefere = Poste.MILIEU)
-    private val sami = Player(id = "p-4", prenom = "Sami", postePrefere = Poste.ATTAQUANT)
-    private val noahAbsent = Player(id = "p-5", prenom = "Noah", estPresent = false)
-    private val hugoArchive = Player(id = "p-6", prenom = "Hugo", estArchive = true)
+    private val yanis = Player(id = "p-1", prenom = "Yanis", numeroMaillot = 1, postePrefere = Poste.GARDIEN, estGardien = true)
+    private val lina = Player(id = "p-2", prenom = "Lina", numeroMaillot = 2, postePrefere = Poste.DEFENSEUR)
+    private val leo = Player(id = "p-3", prenom = "Léo", numeroMaillot = 3, postePrefere = Poste.MILIEU)
+    private val sami = Player(id = "p-4", prenom = "Sami", numeroMaillot = 4, postePrefere = Poste.ATTAQUANT)
+    private val noahAbsent = Player(id = "p-5", prenom = "Noah", numeroMaillot = 5, estPresent = false)
+    private val hugoArchive = Player(id = "p-6", prenom = "Hugo", numeroMaillot = 6, estArchive = true)
 
     private val playerRepository = FakePlayerRepository(listOf(yanis, lina, leo, sami, noahAbsent, hugoArchive))
     private val compositionRepository = InMemoryCompositionRepository()

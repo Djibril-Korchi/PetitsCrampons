@@ -12,8 +12,16 @@ class FakePlayerRepository(joueurs: List<Player> = emptyList()) : PlayerReposito
     private val _joueurs = MutableStateFlow(joueurs)
     override val joueurs: StateFlow<List<Player>> = _joueurs
 
-    override fun ajouterJoueur(prenom: String, postePrefere: Poste?, estGardien: Boolean) {
-        _joueurs.update { it + Player(id = "p-${it.size + 1}", prenom = prenom, postePrefere = postePrefere, estGardien = estGardien) }
+    override fun ajouterJoueur(prenom: String, numeroMaillot: Int, postePrefere: Poste?, estGardien: Boolean) {
+        _joueurs.update {
+            it + Player(
+                id = "p-${it.size + 1}",
+                prenom = prenom,
+                numeroMaillot = numeroMaillot,
+                postePrefere = postePrefere,
+                estGardien = estGardien,
+            )
+        }
     }
 
     override fun changerPresence(joueurId: String, present: Boolean) {
@@ -24,5 +32,7 @@ class FakePlayerRepository(joueurs: List<Player> = emptyList()) : PlayerReposito
         _joueurs.update { joueurs -> joueurs.map { if (it.id == joueurId) it.copy(estArchive = true) else it } }
     }
 
+    override fun modifierJoueur(joueur: Player) {
+        _joueurs.update { joueurs -> joueurs.map { if (it.id == joueur.id) joueur else it } }
     }
 }
