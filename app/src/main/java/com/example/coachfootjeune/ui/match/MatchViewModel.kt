@@ -2,13 +2,19 @@ package com.example.coachfootjeune.ui.match
 
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.coachfootjeune.CoachFootApplication
 import com.example.coachfootjeune.domain.model.Equipe
+import com.example.coachfootjeune.domain.model.Match
 import com.example.coachfootjeune.domain.model.MatchFormat
 import com.example.coachfootjeune.domain.model.Player
 import com.example.coachfootjeune.domain.model.Poste
+import com.example.coachfootjeune.domain.usecase.InsertMatchUseCase
+import com.example.coachfootjeune.domain.usecase.SetEventPinnedUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,13 +22,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class MatchViewModel(
     joueurs: List<Player> = joueursMatchExemple,
     adversaire: String = ADVERSAIRE_EXEMPLE,
     format: MatchFormat = MatchFormat.A_CINQ,
     private val horloge: () -> Long = SystemClock::elapsedRealtime,
-) : ViewModel() {
+    private val insertMatch: InsertMatchUseCase,
+    ) : ViewModel() {
+    private val _saveError = MutableStateFlow(false)
 
     private val _uiState = MutableStateFlow(
         MatchUiState(
@@ -30,7 +39,7 @@ class MatchViewModel(
             format = format,
             terrain = joueurs.take(format.joueursParEquipe),
             banc = joueurs.drop(format.joueursParEquipe),
-        ),
+        )
     )
     val uiState: StateFlow<MatchUiState> = _uiState.asStateFlow()
 
@@ -149,8 +158,8 @@ class MatchViewModel(
                         sortant = sortant,
                         entrant = entrant,
                         minute = minute,
-                        numeroMatch = state.numeroMatch,
-                    ),
+                        numeroMatch = state.numeroMatch
+                    )
                 )
             }
         }
@@ -177,6 +186,9 @@ class MatchViewModel(
                 ),
             )
         }
+
+        val resultat = _uiState.value
+        save { insertMatch(resultat.toMatch()) }
     }
 
     fun matchSuivant(adversaire: String) {
@@ -275,13 +287,30 @@ class MatchViewModel(
         return ((tempsTotalMs - 1).coerceAtLeast(0L) / MINUTE_MS).toInt() + 1
     }
 
+    private fun save(action: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                action()
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _saveError.value = true
+            }
+        }
+    }
+
     companion object {
         const val ADVERSAIRE_EXEMPLE = "FC Voisins"
         const val INTERVALLE_RAFRAICHISSEMENT_MS = 250L
         private const val MINUTE_MS = 60_000L
 
         val Factory = viewModelFactory {
-            initializer { MatchViewModel() }
+            initializer {
+                val container = (this[APPLICATION_KEY] as CoachFootApplication).container
+
+                MatchViewModel(
+                    insertMatch = InsertMatchUseCase(container.matchRepository)
+                )
+            }
         }
     }
 }

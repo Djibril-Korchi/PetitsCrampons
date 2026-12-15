@@ -1,8 +1,13 @@
 package com.example.coachfootjeune.ui.match
 
 import com.example.coachfootjeune.domain.model.Equipe
+import com.example.coachfootjeune.domain.model.EventType
+import com.example.coachfootjeune.domain.model.Match
+import com.example.coachfootjeune.domain.model.MatchEvent
 import com.example.coachfootjeune.domain.model.MatchFormat
 import com.example.coachfootjeune.domain.model.Player
+import java.time.LocalDate
+import java.util.UUID
 
 data class But(
     val equipe: Equipe,
@@ -74,4 +79,42 @@ data class MatchUiState(
 
     val matchTermine: Boolean
         get() = periode >= nombrePeriodes && periodeTerminee
+
+    fun toMatchEvents(matchId: String): List<MatchEvent> {
+        val evenementsButs = buts.mapIndexed { index, but ->
+            MatchEvent(
+                id = "$matchId-but-$index",
+                matchId = matchId,
+                minute = but.minute,
+                type = if (but.equipe == Equipe.NOUS) EventType.BUT else EventType.BUT_ADVERSE,
+                equipe = but.equipe,
+                joueurId = but.buteurId,
+            )
+        }
+        val evenementsChangements = changements.mapIndexed { index, changement ->
+            MatchEvent(
+                id = "$matchId-changement-$index",
+                matchId = matchId,
+                minute = changement.minute,
+                type = EventType.CHANGEMENT,
+                equipe = Equipe.NOUS,
+                joueurId = changement.entrant.id,
+                commentaire = changement.sortant.id,
+            )
+        }
+        return (evenementsButs + evenementsChangements).sortedBy { it.minute }
+    }
+
+    fun toMatch() : Match {
+        val matchId = UUID.randomUUID()
+        return Match(
+            date = LocalDate.now(),
+            adversaire = adversaire,
+            scoreAdversaire = scoreAdversaire,
+            scoreEquipe = scoreNous,
+            id = matchId.toString(),
+            format = format,
+            evenements = toMatchEvents(matchId.toString())
+        )
+    }
 }

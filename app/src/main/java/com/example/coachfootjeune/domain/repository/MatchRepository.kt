@@ -9,4 +9,5 @@ interface MatchRepository {
     suspend fun refresh()
     suspend fun setEventPinned(eventId: String, pinned: Boolean)
     suspend fun setEventNote(eventId: String, note: String?)
+    suspend fun insertMatch(match: Match)
 }

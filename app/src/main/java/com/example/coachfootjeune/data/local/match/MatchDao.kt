@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.example.coachfootjeune.domain.model.Match
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -30,6 +31,9 @@ interface MatchDao {
         upsertMatches(matches)
         upsertEvents(events)
     }
+
+    @Query("INSERT OR IGNORE INTO matches (id, date, adversaire, format, scoreEquipe, scoreAdversaire) VALUES (:id, :date, :adversaire, :format, :scoreEquipe, :scoreAdversaire)")
+    suspend fun insertMatch(id: String, date: String, adversaire: String, format: String, scoreEquipe: Int, scoreAdversaire: Int)
 
     @Query("INSERT OR IGNORE INTO event_annotations (eventId, estEpingle, note) VALUES (:eventId, 0, NULL)")
     suspend fun insertAnnotationIfAbsent(eventId: String)

@@ -2,6 +2,8 @@ package com.example.coachfootjeune.ui.match
 
 import com.example.coachfootjeune.domain.model.Equipe
 import com.example.coachfootjeune.domain.model.MatchFormat
+import com.example.coachfootjeune.domain.usecase.InsertMatchUseCase
+import com.example.coachfootjeune.testing.FakeMatchRepository
 import com.example.coachfootjeune.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Assert.assertEquals
@@ -25,6 +27,7 @@ class MatchViewModelTest {
             adversaire = "FC Voisins",
             format = format,
             horloge = { maintenant },
+            insertMatch = InsertMatchUseCase(FakeMatchRepository())
         )
 
     private fun tick() {

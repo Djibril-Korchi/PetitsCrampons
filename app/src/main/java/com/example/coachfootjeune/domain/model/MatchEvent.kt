@@ -9,5 +9,5 @@ data class MatchEvent(
     val joueurId: String? = null,
     val commentaire: String? = null,
     val estEpingle: Boolean = false,
-    val noteCoach: String? = null,
+    val noteCoach: String? = null
 )

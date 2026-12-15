@@ -27,6 +27,11 @@ class FakeMatchRepository(
         return stored.map { matches -> matches.firstOrNull { it.id == matchId } }
     }
 
+    override suspend fun insertMatch(match: Match) {
+        writeError?.let { throw it }
+        stored.value = stored.value.filterNot { it.id == match.id } + match
+    }
+
     fun setStoredMatches(matches: List<Match>) {
         stored.value = matches
     }
