@@ -4,21 +4,25 @@ import com.example.coachfootjeune.domain.model.Player
 import com.example.coachfootjeune.domain.model.Poste
 import com.example.coachfootjeune.domain.repository.PlayerRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 
-class FakePlayerRepository(initial: List<Player> = emptyList()) : PlayerRepository {
-    override val joueurs = MutableStateFlow(initial)
+class FakePlayerRepository(joueurs: List<Player> = emptyList()) : PlayerRepository {
 
-    override fun ajouterJoueur(prenom: String, numeroMaillot: Int, postePrefere: Poste?, estGardien: Boolean) {
-        joueurs.value = joueurs.value + Player(id = "p-${joueurs.value.size + 1}", prenom = prenom, numeroMaillot = numeroMaillot)
+    private val _joueurs = MutableStateFlow(joueurs)
+    override val joueurs: StateFlow<List<Player>> = _joueurs
+
+    override fun ajouterJoueur(prenom: String, postePrefere: Poste?, estGardien: Boolean) {
+        _joueurs.update { it + Player(id = "p-${it.size + 1}", prenom = prenom, postePrefere = postePrefere, estGardien = estGardien) }
     }
 
-    override fun changerPresence(joueurId: String, present: Boolean) = modifier(joueurId) { it.copy(estPresent = present) }
+    override fun changerPresence(joueurId: String, present: Boolean) {
+        _joueurs.update { joueurs -> joueurs.map { if (it.id == joueurId) it.copy(estPresent = present) else it } }
+    }
 
-    override fun archiverJoueur(joueurId: String) = modifier(joueurId) { it.copy(estArchive = true) }
+    override fun archiverJoueur(joueurId: String) {
+        _joueurs.update { joueurs -> joueurs.map { if (it.id == joueurId) it.copy(estArchive = true) else it } }
+    }
 
-    override fun modifierJoueur(joueur: Player) = modifier(joueur.id) { joueur }
-
-    private fun modifier(joueurId: String, transformation: (Player) -> Player) {
-        joueurs.value = joueurs.value.map { if (it.id == joueurId) transformation(it) else it }
     }
 }
