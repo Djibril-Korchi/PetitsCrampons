@@ -28,14 +28,21 @@ import com.example.coachfootjeune.domain.repository.MatchRepository
 import com.example.coachfootjeune.domain.repository.ParametresRepository
 import com.example.coachfootjeune.domain.repository.PlayerRepository
 import com.example.coachfootjeune.domain.usecase.RefreshMatchesUseCase
+import com.example.coachfootjeune.ui.match.FichierMatchStockage
+import com.example.coachfootjeune.ui.match.MatchSession
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import java.io.File
 
 class AppContainer(
     context: Context,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val appContext = context.applicationContext
+
+    private val applicationScope: CoroutineScope = MainScope()
 
     private val database: AppDatabase by lazy {
         Room.databaseBuilder(appContext, AppDatabase::class.java, DATABASE_NAME)
@@ -80,11 +87,20 @@ class AppContainer(
 
     val workerFactory: WorkerFactory = MatchSyncWorkerFactory { RefreshMatchesUseCase(matchRepository) }
 
+    val matchSession: MatchSession by lazy {
+        MatchSession(
+            scope = applicationScope,
+            stockage = FichierMatchStockage(File(appContext.filesDir, MATCH_FILE)),
+            ioContext = ioDispatcher,
+        )
+    }
+
     val matchSyncScheduler: MatchSyncScheduler = MatchSyncScheduler { WorkManager.getInstance(appContext) }
 
     private companion object {
         const val DATABASE_NAME = "coach_foot.db"
         const val MATCHES_ASSET = "matchs.json"
+        const val MATCH_FILE = "match_en_cours.json"
         const val SYNC_DATASTORE_NAME = "sync_state"
     }
 }
