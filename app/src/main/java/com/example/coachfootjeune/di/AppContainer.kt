@@ -8,6 +8,7 @@ import com.example.coachfootjeune.data.local.AppDatabase
 import com.example.coachfootjeune.data.network.JsonMatchRemoteDataSource
 import com.example.coachfootjeune.data.repository.InMemoryAuthRepository
 import com.example.coachfootjeune.data.repository.InMemoryCompositionRepository
+import com.example.coachfootjeune.data.repository.InMemoryParametresRepository
 import com.example.coachfootjeune.data.repository.InMemoryPlayerRepository
 import com.example.coachfootjeune.data.repository.OfflineFirstMatchRepository
 import com.example.coachfootjeune.data.sync.MatchSyncScheduler
@@ -15,6 +16,7 @@ import com.example.coachfootjeune.data.sync.MatchSyncWorkerFactory
 import com.example.coachfootjeune.domain.repository.AuthRepository
 import com.example.coachfootjeune.domain.repository.CompositionRepository
 import com.example.coachfootjeune.domain.repository.MatchRepository
+import com.example.coachfootjeune.domain.repository.ParametresRepository
 import com.example.coachfootjeune.domain.repository.PlayerRepository
 import com.example.coachfootjeune.domain.usecase.RefreshMatchesUseCase
 import kotlinx.coroutines.CoroutineDispatcher
@@ -45,6 +47,8 @@ class AppContainer(
     val authRepository: AuthRepository by lazy { InMemoryAuthRepository() }
 
     val compositionRepository: CompositionRepository by lazy { InMemoryCompositionRepository() }
+
+    val parametresRepository: ParametresRepository by lazy { InMemoryParametresRepository() }
 
     val workerFactory: WorkerFactory = MatchSyncWorkerFactory { RefreshMatchesUseCase(matchRepository) }
 

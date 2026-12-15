@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,6 +33,7 @@ fun HomeScreen(
     ongletSelectionne: OngletAccueil,
     onSelectOnglet: (OngletAccueil) -> Unit,
     onDeconnexion: (() -> Unit)? = null,
+    onParametres: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val titre = when (ongletSelectionne) {
@@ -60,6 +62,11 @@ fun HomeScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text("PETIT CRAMPON", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Text(titre, style = MaterialTheme.typography.headlineSmall)
+                }
+                if (onParametres != null) {
+                    IconButton(onClick = onParametres) {
+                        Icon(Icons.Default.Settings, contentDescription = "Paramètres")
+                    }
                 }
                 if (onDeconnexion != null) {
                     IconButton(onClick = onDeconnexion) {

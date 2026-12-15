@@ -16,6 +16,7 @@ object Destinations {
     const val AJOUT_JOUEUR = "ajout_joueur"
     const val MODIFIER_JOUEUR = "modifier_joueur/{joueurId}"
     const val COMPOSITION = "composition"
+    const val PARAMETRES = "parametres"
 
     fun detailMatch(matchId: String) = "detail/$matchId"
     fun modifierJoueur(joueurId: String) = "modifier_joueur/$joueurId"

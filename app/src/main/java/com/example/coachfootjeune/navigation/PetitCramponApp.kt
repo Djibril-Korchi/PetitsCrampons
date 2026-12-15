@@ -24,6 +24,7 @@ import com.example.coachfootjeune.ui.login.AuthViewModel
 import com.example.coachfootjeune.ui.login.LoginScreen
 import com.example.coachfootjeune.ui.login.RegisterScreen
 import com.example.coachfootjeune.ui.match.MatchScreen
+import com.example.coachfootjeune.ui.parametres.ParametresRoute
 import com.example.coachfootjeune.ui.players.AddPlayerScreen
 import com.example.coachfootjeune.ui.players.EditPlayerScreen
 import com.example.coachfootjeune.ui.players.PlayerViewModel
@@ -53,6 +54,7 @@ fun PetitCramponApp() {
             launchSingleTop = true
         }
     }
+    val ouvrirParametres = { navController.navigate(Destinations.PARAMETRES) { launchSingleTop = true } }
     val selectOnglet: (OngletAccueil) -> Unit = { onglet ->
         navController.navigate(onglet.route) {
             popUpTo(Destinations.EFFECTIF) { saveState = true }
@@ -91,7 +93,7 @@ fun PetitCramponApp() {
             )
         }
         composable(Destinations.EFFECTIF) {
-            HomeScreen(ongletSelectionne = OngletAccueil.EFFECTIF, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter) {
+            HomeScreen(ongletSelectionne = OngletAccueil.EFFECTIF, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter, onParametres = ouvrirParametres) {
                 PlayersScreen(
                     joueurs = playerState.joueursActifs,
                     nombrePresents = playerState.joueursPresents.size,
@@ -103,12 +105,12 @@ fun PetitCramponApp() {
             }
         }
         composable(Destinations.MATCH) {
-            HomeScreen(ongletSelectionne = OngletAccueil.MATCH, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter) {
+            HomeScreen(ongletSelectionne = OngletAccueil.MATCH, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter, onParametres = ouvrirParametres) {
                 MatchScreen()
             }
         }
         composable(Destinations.HISTORIQUE) {
-            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter) {
+            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter, onParametres = ouvrirParametres) {
                 HistoryRoute(onOpenMatch = { matchId -> navController.navigate(Destinations.detailMatch(matchId)) })
             }
         }
@@ -118,7 +120,7 @@ fun PetitCramponApp() {
         ) { entry ->
             val matchId = entry.arguments?.getString("matchId")
 
-            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter) {
+            HomeScreen(ongletSelectionne = OngletAccueil.HISTORIQUE, onSelectOnglet = selectOnglet, onDeconnexion = deconnecter, onParametres = ouvrirParametres) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text("Détail du match n°$matchId", style = MaterialTheme.typography.headlineMedium)
                 }
@@ -126,6 +128,13 @@ fun PetitCramponApp() {
         }
         composable(Destinations.COMPOSITION) {
             CompositionRoute(onRetour = { navController.popBackStack() })
+        }
+        composable(Destinations.PARAMETRES) {
+            ParametresRoute(
+                // Ne dépile que si Paramètres est encore affiché (évite un double retour après la Snackbar).
+                onRetour = { navController.popBackStack(Destinations.PARAMETRES, inclusive = true) },
+                onDeconnexion = deconnecter,
+            )
         }
         composable(Destinations.AJOUT_JOUEUR) {
             AddPlayerScreen(
