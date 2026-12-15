@@ -1,11 +1,18 @@
 package com.example.coachfootjeune.ui.match
 
+import com.example.coachfootjeune.domain.model.Composition
 import com.example.coachfootjeune.domain.model.Equipe
+import com.example.coachfootjeune.domain.model.Parametres
+import com.example.coachfootjeune.domain.model.Player
 import com.example.coachfootjeune.domain.usecase.InsertMatchUseCase
 import com.example.coachfootjeune.testing.FakeMatchRepository
 import com.example.coachfootjeune.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -29,10 +36,16 @@ class MatchViewModelTest {
         horloge = { maintenant },
     )
 
+    private val repository = FakeMatchRepository()
+
     private val viewModel = MatchViewModel(
         session = session,
-        insertMatch = InsertMatchUseCase(FakeMatchRepository()),
+        insertMatch = InsertMatchUseCase(repository),
     )
+
+    private fun executerEnAttente() = mainDispatcherRule.dispatcher.scheduler.runCurrent()
+
+    private fun matchsEnregistres() = runBlocking { repository.matches.first() }
 
     @Test
     fun `uiState_exposesSessionState`() {
@@ -196,5 +209,94 @@ class MatchViewModelTest {
 
         assertTrue(session.uiState.value.resultats.isEmpty())
         assertTrue(session.uiState.value.buts.none { it.equipe == Equipe.NOUS })
+    }
+
+    @Test
+    fun `changerAdversaire_forwardsToSession`() {
+        viewModel.changerAdversaire("AS Plaine")
+
+        assertEquals("AS Plaine", session.uiState.value.adversaire)
+    }
+
+    @Test
+    fun `terminerMatch_savesMatchInRepository`() {
+        viewModel.ajouterButNous()
+
+        viewModel.terminerMatch()
+        executerEnAttente()
+
+        val matchs = matchsEnregistres()
+        assertEquals(1, matchs.size)
+        assertEquals("FC Voisins", matchs.single().adversaire)
+        assertEquals(1, matchs.single().scoreEquipe)
+    }
+
+    @Test
+    fun `terminerMatch_alreadyOnBilan_savesOnce`() {
+        viewModel.terminerMatch()
+        viewModel.terminerMatch()
+        executerEnAttente()
+
+        assertEquals(1, matchsEnregistres().size)
+    }
+
+    @Test
+    fun `terminerMatch_saveFails_setsSaveError`() {
+        repository.writeError = IOException("disque plein")
+
+        viewModel.terminerMatch()
+        executerEnAttente()
+
+        assertTrue(viewModel.saveError.value)
+    }
+
+    @Test
+    fun `terminerMatch_saveSucceeds_noSaveError`() {
+        viewModel.terminerMatch()
+        executerEnAttente()
+
+        assertFalse(viewModel.saveError.value)
+    }
+
+    @Test
+    fun `onSaveErrorShown_resetsSaveError`() {
+        repository.writeError = IOException("disque plein")
+        viewModel.terminerMatch()
+        executerEnAttente()
+
+        viewModel.onSaveErrorShown()
+
+        assertFalse(viewModel.saveError.value)
+    }
+
+    @Test
+    fun `init_withFlows_preparesSession`() {
+        val joueurs = MutableStateFlow<List<Player>>(joueursMatchExemple)
+        val composition = MutableStateFlow<Composition?>(Composition(emplacements = listOf("p-9", "p-5", "p-2", "p-10", "p-8")))
+        val parametres = MutableStateFlow(Parametres(nombrePeriodes = 3))
+        MatchViewModel(session, InsertMatchUseCase(repository), joueurs, composition, parametres)
+
+        executerEnAttente()
+
+        assertEquals(listOf("p-9", "p-5", "p-2", "p-10", "p-8"), session.uiState.value.terrain.map { it.id })
+        assertEquals(3, session.uiState.value.nombrePeriodes)
+    }
+
+    @Test
+    fun `init_flowsChangeBeforeStart_updatesSession`() {
+        val parametres = MutableStateFlow(Parametres(nombrePeriodes = 3))
+        MatchViewModel(
+            session,
+            InsertMatchUseCase(repository),
+            MutableStateFlow(joueursMatchExemple),
+            MutableStateFlow<Composition?>(null),
+            parametres,
+        )
+        executerEnAttente()
+
+        parametres.value = Parametres(nombrePeriodes = 4)
+        executerEnAttente()
+
+        assertEquals(4, session.uiState.value.nombrePeriodes)
     }
 }

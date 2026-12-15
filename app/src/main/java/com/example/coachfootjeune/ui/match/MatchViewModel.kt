@@ -65,6 +65,8 @@ class MatchViewModel(
 
     fun choisirButeur(joueurId: String) = session.choisirButeur(joueurId)
 
+    fun changerAdversaire(adversaire: String) = session.changerAdversaire(adversaire)
+
     fun annulerDernierBut() = session.annulerDernierBut()
 
     fun selectionnerSortant(joueurId: String) = session.selectionnerSortant(joueurId)

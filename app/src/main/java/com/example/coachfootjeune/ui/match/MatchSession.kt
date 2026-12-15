@@ -233,11 +233,7 @@ class MatchSession(
     }
 
     fun preparer(joueurs: List<Player>, composition: Composition?, parametres: Parametres) {
-        val state = _uiState.value
-        val pasCommence = state.ecran == EcranMatch.EN_COURS &&
-                state.enPause && state.periode == 1 && state.tempsEcouleMs == 0L &&
-                state.buts.isEmpty() && state.changements.isEmpty()
-        if (!pasCommence) return
+        if (!_uiState.value.pasCommence) return
 
         val equipe = composerEquipe(joueurs, composition, parametres)
         prochaineRotationMs = parametres.intervalleRotationMs
@@ -252,6 +248,12 @@ class MatchSession(
                 rotationRestanteMs = parametres.intervalleRotationMs,
             )
         }
+    }
+
+    fun changerAdversaire(adversaire: String) {
+        if (!_uiState.value.pasCommence) return
+        _uiState.update { it.copy(adversaire = adversaire) }
+        sauvegarder()
     }
 
     fun annulerDernierBut() {

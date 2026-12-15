@@ -90,6 +90,7 @@ class AppContainer(
     val matchSession: MatchSession by lazy {
         MatchSession(
             scope = applicationScope,
+            adversaire = "",
             stockage = FichierMatchStockage(File(appContext.filesDir, MATCH_FILE)),
             ioContext = ioDispatcher,
         )

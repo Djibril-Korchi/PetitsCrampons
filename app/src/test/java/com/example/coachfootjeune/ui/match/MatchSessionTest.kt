@@ -1,7 +1,10 @@
 package com.example.coachfootjeune.ui.match
 
+import com.example.coachfootjeune.domain.model.Composition
+import com.example.coachfootjeune.domain.model.Dispositif
 import com.example.coachfootjeune.domain.model.Equipe
 import com.example.coachfootjeune.domain.model.MatchFormat
+import com.example.coachfootjeune.domain.model.Parametres
 import com.example.coachfootjeune.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -888,5 +891,172 @@ class MatchSessionTest {
         executerEnAttente()
 
         assertEquals(1, session.uiState.value.scoreNous)
+    }
+
+    private fun idsTerrain(session: MatchSession) = session.uiState.value.terrain.map { it.id }
+
+    private fun idsBanc(session: MatchSession) = session.uiState.value.banc.map { it.id }
+
+    @Test
+    fun `preparer_notStarted_appliesParametres`() {
+        val session = createSession()
+
+        session.preparer(
+            joueursMatchExemple,
+            null,
+            Parametres(nombrePeriodes = 3, dureePeriodeMinutes = 8, intervalleRotationMinutes = 4),
+        )
+
+        val state = session.uiState.value
+        assertEquals(3, state.nombrePeriodes)
+        assertEquals(480_000L, state.dureePeriodeMs)
+        assertEquals(240_000L, state.intervalleRotationMs)
+        assertEquals(240_000L, state.rotationRestanteMs)
+    }
+
+    @Test
+    fun `preparer_notStarted_rotationFollowsNewInterval`() {
+        val session = createSession()
+        session.preparer(joueursMatchExemple, null, Parametres(intervalleRotationMinutes = 4))
+        session.demarrer()
+
+        avancer(240_000)
+
+        assertTrue(session.uiState.value.alerteRotation)
+    }
+
+    @Test
+    fun `preparer_withComposition_putsStartersOnFieldInOrder`() {
+        val session = createSession()
+        val composition = Composition(emplacements = listOf("p-9", "p-5", "p-2", "p-10", "p-8"))
+
+        session.preparer(joueursMatchExemple, composition, Parametres())
+
+        assertEquals(listOf("p-9", "p-5", "p-2", "p-10", "p-8"), idsTerrain(session))
+        assertEquals(listOf("p-1", "p-3", "p-4", "p-7"), idsBanc(session))
+    }
+
+    @Test
+    fun `preparer_incompleteComposition_fillsFieldWithAvailablePlayers`() {
+        val session = createSession()
+        val composition = Composition(emplacements = listOf("p-9", null, null, null, null))
+
+        session.preparer(joueursMatchExemple, composition, Parametres())
+
+        assertEquals(listOf("p-9", "p-1", "p-3", "p-4", "p-7"), idsTerrain(session))
+    }
+
+    @Test
+    fun `preparer_absentOrArchivedPlayers_excluded`() {
+        val session = createSession()
+        val joueurs = joueursMatchExemple.map {
+            when (it.id) {
+                "p-3" -> it.copy(estPresent = false)
+                "p-4" -> it.copy(estArchive = true)
+                else -> it
+            }
+        }
+
+        session.preparer(joueurs, null, Parametres())
+
+        val tous = idsTerrain(session) + idsBanc(session)
+        assertEquals(7, tous.size)
+        assertFalse("p-3" in tous)
+        assertFalse("p-4" in tous)
+    }
+
+    @Test
+    fun `preparer_compositionWithUnavailablePlayer_skipsHim`() {
+        val session = createSession()
+        val joueurs = joueursMatchExemple.map { if (it.id == "p-9") it.copy(estPresent = false) else it }
+        val composition = Composition(emplacements = listOf("p-9", "p-5", null, null, null))
+
+        session.preparer(joueurs, composition, Parametres())
+
+        assertEquals(listOf("p-5", "p-1", "p-3", "p-4", "p-7"), idsTerrain(session))
+    }
+
+    @Test
+    fun `preparer_noComposition_usesDefaultFormatFromParametres`() {
+        val session = createSession()
+
+        session.preparer(joueursMatchExemple, null, Parametres(formatParDefaut = MatchFormat.A_HUIT))
+
+        assertEquals(MatchFormat.A_HUIT, session.uiState.value.format)
+        assertEquals(8, session.uiState.value.terrain.size)
+        assertEquals(listOf("p-9"), idsBanc(session))
+    }
+
+    @Test
+    fun `preparer_compositionFormat_overridesParametres`() {
+        val session = createSession()
+        val composition = Composition(dispositif = Dispositif.parDefaut(MatchFormat.A_HUIT))
+
+        session.preparer(joueursMatchExemple, composition, Parametres(formatParDefaut = MatchFormat.A_CINQ))
+
+        assertEquals(MatchFormat.A_HUIT, session.uiState.value.format)
+        assertEquals(8, session.uiState.value.terrain.size)
+    }
+
+    @Test
+    fun `preparer_started_ignored`() {
+        val session = createSession()
+        session.demarrer()
+        val terrainAvant = idsTerrain(session)
+
+        session.preparer(joueursMatchExemple.reversed(), null, Parametres(nombrePeriodes = 4))
+
+        assertEquals(terrainAvant, idsTerrain(session))
+        assertEquals(2, session.uiState.value.nombrePeriodes)
+    }
+
+    @Test
+    fun `preparer_afterGoal_ignored`() {
+        val session = createSession()
+        session.ajouterButAdversaire()
+
+        session.preparer(joueursMatchExemple, null, Parametres(nombrePeriodes = 4))
+
+        assertEquals(2, session.uiState.value.nombrePeriodes)
+    }
+
+    @Test
+    fun `changerAdversaire_notStarted_updatesOpponent`() {
+        val session = createSession()
+
+        session.changerAdversaire("AS Plaine")
+
+        assertEquals("AS Plaine", session.uiState.value.adversaire)
+    }
+
+    @Test
+    fun `changerAdversaire_notStarted_saves`() {
+        val session = createSession()
+        executerEnAttente()
+
+        session.changerAdversaire("AS Plaine")
+        executerEnAttente()
+
+        assertEquals("AS Plaine", stockage.sauvegarde?.adversaire)
+    }
+
+    @Test
+    fun `changerAdversaire_started_ignored`() {
+        val session = createSession()
+        session.demarrer()
+
+        session.changerAdversaire("AS Plaine")
+
+        assertEquals("FC Voisins", session.uiState.value.adversaire)
+    }
+
+    @Test
+    fun `changerAdversaire_onBilan_ignored`() {
+        val session = createSession()
+        session.terminerMatch()
+
+        session.changerAdversaire("AS Plaine")
+
+        assertEquals("FC Voisins", session.uiState.value.adversaire)
     }
 }

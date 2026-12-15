@@ -80,6 +80,10 @@ data class MatchUiState(
     val matchTermine: Boolean
         get() = periode >= nombrePeriodes && periodeTerminee
 
+    val pasCommence: Boolean
+        get() = ecran == EcranMatch.EN_COURS && enPause && periode == 1 && tempsEcouleMs == 0L &&
+            buts.isEmpty() && changements.isEmpty()
+
     fun toMatchEvents(matchId: String): List<MatchEvent> {
         val evenementsButs = buts.mapIndexed { index, but ->
             MatchEvent(

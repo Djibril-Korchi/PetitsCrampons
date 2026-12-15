@@ -93,6 +93,7 @@ class MatchSyncWorkerTest {
             override fun observeMatch(matchId: String) = emptyFlow<Match?>()
             override suspend fun setEventPinned(eventId: String, pinned: Boolean) = Unit
             override suspend fun setEventNote(eventId: String, note: String?) = Unit
+            override suspend fun insertMatch(match: Match) = Unit
             override suspend fun refresh() = throw CancellationException("cancelled")
         }
 

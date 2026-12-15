@@ -40,6 +40,18 @@ class FakeMatchDao : MatchDao {
 
     override suspend fun getMatchIds(): List<String> = matches.value.keys.toList()
 
+    override suspend fun insertMatch(
+        id: String,
+        date: String,
+        adversaire: String,
+        format: String,
+        scoreEquipe: Int,
+        scoreAdversaire: Int,
+    ) {
+        if (id in matches.value) return
+        matches.value = matches.value + (id to MatchEntity(id, date, adversaire, format, scoreEquipe, scoreAdversaire))
+    }
+
     override suspend fun upsertMatches(matches: List<MatchEntity>) {
         if (!inTransaction) writesOutsideTransaction++
         this.matches.value = this.matches.value + matches.associateBy { it.id }

@@ -76,6 +76,8 @@
     <string name="match_voir_bilan">Voir le bilan</string>
     <string name="match_terminer">Terminer le match</string>
     <string name="match_adversaire_inconnu">Adversaire</string>
+    <string name="match_adversaire_label">Nom de l\'adversaire</string>
+    <string name="match_erreur_enregistrement">Impossible d\'enregistrer le match dans l\'historique</string>
     <string name="match_nous">Nous</string>
     <string name="match_eux">Eux</string>
     <string name="match_score">%1$d – %2$d</string>

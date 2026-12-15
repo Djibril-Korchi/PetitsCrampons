@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,12 +26,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -59,7 +64,17 @@ fun MatchRoute(
     viewModel: MatchViewModel = viewModel(factory = MatchViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val saveError by viewModel.saveError.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val messageErreur = stringResource(R.string.match_erreur_enregistrement)
+
+    LaunchedEffect(saveError) {
+        if (saveError) {
+            snackbarHostState.showSnackbar(messageErreur)
+            viewModel.onSaveErrorShown()
+        }
+    }
     val permissionNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     LaunchedEffect(state.enPause) {
@@ -76,39 +91,40 @@ fun MatchRoute(
         viewModel.demarrer()
     }
 
-    when (state.ecran) {
-        EcranMatch.EN_COURS -> MatchScreen(
-            state = state,
-            onDemarrer = demarrer,
-            onPause = viewModel::mettreEnPause,
-            onPeriodeSuivante = viewModel::periodeSuivante,
-            onButNous = viewModel::ajouterButNous,
-            onButAdversaire = viewModel::ajouterButAdversaire,
-            onChoisirButeur = viewModel::choisirButeur,
-            onAnnulerBut = viewModel::annulerDernierBut,
-            onFermerAlerteRotation = viewModel::fermerAlerteRotation,
-            onSelectionnerSortant = viewModel::selectionnerSortant,
-            onFaireEntrer = viewModel::faireEntrer,
-            onAnnulerSelection = viewModel::annulerSelection,
-            onTerminerMatch = viewModel::terminerMatch,
-            modifier = modifier,
-            isStart = viewModel.isStart()
-        )
-        EcranMatch.BILAN_MATCH -> state.resultats.lastOrNull()?.let { resultat ->
-            BilanMatchScreen(
-                resultat = resultat,
+    Box(modifier = modifier) {
+        when (state.ecran) {
+            EcranMatch.EN_COURS -> MatchScreen(
+                state = state,
+                onDemarrer = demarrer,
+                onPause = viewModel::mettreEnPause,
+                onPeriodeSuivante = viewModel::periodeSuivante,
+                onButNous = viewModel::ajouterButNous,
+                onButAdversaire = viewModel::ajouterButAdversaire,
+                onChoisirButeur = viewModel::choisirButeur,
+                onAnnulerBut = viewModel::annulerDernierBut,
+                onFermerAlerteRotation = viewModel::fermerAlerteRotation,
+                onSelectionnerSortant = viewModel::selectionnerSortant,
+                onFaireEntrer = viewModel::faireEntrer,
+                onAnnulerSelection = viewModel::annulerSelection,
+                onTerminerMatch = viewModel::terminerMatch,
+                onChangerAdversaire = viewModel::changerAdversaire,
+                isStart = viewModel.isStart()
+            )
+            EcranMatch.BILAN_MATCH -> state.resultats.lastOrNull()?.let { resultat ->
+                BilanMatchScreen(
+                    resultat = resultat,
+                    joueurs = state.joueurs,
+                    onMatchSuivant = viewModel::matchSuivant,
+                    onTerminerPlateau = viewModel::terminerPlateau,
+                )
+            }
+            EcranMatch.BILAN_PLATEAU -> BilanPlateauScreen(
+                resultats = state.resultats,
                 joueurs = state.joueurs,
-                onMatchSuivant = viewModel::matchSuivant,
-                onTerminerPlateau = viewModel::terminerPlateau,
-                modifier = modifier,
+                onTerminer = viewModel::nouveauPlateau,
             )
         }
-        EcranMatch.BILAN_PLATEAU -> BilanPlateauScreen(
-            resultats = state.resultats,
-            joueurs = state.joueurs,
-            onTerminer = viewModel::nouveauPlateau,
-            modifier = modifier,
-        )
+        SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -127,6 +143,7 @@ fun MatchScreen(
     onFaireEntrer: (String) -> Unit,
     onAnnulerSelection: () -> Unit,
     onTerminerMatch: () -> Unit,
+    onChangerAdversaire: (String) -> Unit,
     modifier: Modifier = Modifier,
     isStart: Boolean
 ) {
@@ -144,6 +161,15 @@ fun MatchScreen(
             onPeriodeSuivante = onPeriodeSuivante,
             onTerminerMatch = onTerminerMatch,
         )
+        if (state.pasCommence) {
+            OutlinedTextField(
+                value = state.adversaire,
+                onValueChange = onChangerAdversaire,
+                label = { Text(stringResource(R.string.match_adversaire_label)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         MatchScore(scoreNous = state.scoreNous, scoreAdversaire = state.scoreAdversaire)
         MatchBoutonsBut(
             onButNous = onButNous,
@@ -488,6 +514,7 @@ private fun MatchScreenPreview() {
             onFaireEntrer = {},
             onAnnulerSelection = {},
             onTerminerMatch = {},
+            onChangerAdversaire = {},
             isStart = true
         )
     }
@@ -519,6 +546,7 @@ private fun MatchScreenAlertePreview() {
             onFaireEntrer = {},
             onAnnulerSelection = {},
             onTerminerMatch = {},
+            onChangerAdversaire = {},
             isStart = false
         )
     }
