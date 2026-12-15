@@ -221,6 +221,7 @@ private fun SectionRotation(state: ParametresUiState, onIntervalleRotation: (Str
             erreur = state.erreurIntervalleRotation,
             onValeur = onIntervalleRotation,
             imeAction = ImeAction.Done,
+            aide = state.dureeMatchMinutes?.let { "Inférieur à la durée du match ($it min)" },
         )
     }
 }
@@ -265,6 +266,7 @@ private fun ChampMinutes(
     erreur: ErreurChamp?,
     onValeur: (String) -> Unit,
     imeAction: ImeAction = ImeAction.Next,
+    aide: String? = null,
 ) {
     OutlinedTextField(
         value = valeur,
@@ -273,7 +275,7 @@ private fun ChampMinutes(
         suffix = { Text("min") },
         isError = erreur != null,
         supportingText = {
-            Text(erreur?.let { messageErreur(it) } ?: messageErreur(ErreurChamp.MINUTES_HORS_LIMITES))
+            Text(erreur?.let { messageErreur(it) } ?: aide ?: messageErreur(ErreurChamp.MINUTES_HORS_LIMITES))
         },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = imeAction),
@@ -298,6 +300,7 @@ private fun messageErreur(erreur: ErreurChamp): String = when (erreur) {
     ErreurChamp.NOM_VIDE -> "Le nom de l'équipe est obligatoire"
     ErreurChamp.MINUTES_HORS_LIMITES ->
         "Entre ${ValidationParametres.MINUTES_MIN} et ${ValidationParametres.MINUTES_MAX} minutes"
+    ErreurChamp.ROTATION_TROP_LONGUE -> "Le rappel de changement doit être inférieur à la durée du match"
 }
 
 @Composable

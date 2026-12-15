@@ -80,6 +80,37 @@ class ParametresViewModelTest {
     }
 
     @Test
+    fun `intervalleRotation_superieurOuEgalALaDureeDuMatch_bloqueLEnregistrement`() {
+        val viewModel = createViewModel()
+        viewModel.changerNombrePeriodes(2)
+        viewModel.changerDureePeriode("10")
+
+        listOf("20", "25").forEach { saisie ->
+            viewModel.changerIntervalleRotation(saisie)
+            assertEquals(saisie, ErreurChamp.ROTATION_TROP_LONGUE, viewModel.uiState.value.erreurIntervalleRotation)
+        }
+        viewModel.enregistrer()
+        assertFalse(viewModel.uiState.value.enregistre)
+        assertEquals(Parametres(), repository.parametres.value)
+
+        viewModel.changerIntervalleRotation("19")
+        assertNull(viewModel.uiState.value.erreurIntervalleRotation)
+    }
+
+    @Test
+    fun `reduireLaDureeDuMatch_rendLeRappelInvalide`() {
+        val viewModel = createViewModel()
+        viewModel.changerIntervalleRotation("8")
+        assertNull(viewModel.uiState.value.erreurIntervalleRotation)
+
+        viewModel.changerNombrePeriodes(1)
+        viewModel.changerDureePeriode("8")
+
+        assertEquals(ErreurChamp.ROTATION_TROP_LONGUE, viewModel.uiState.value.erreurIntervalleRotation)
+        assertFalse(viewModel.uiState.value.estValide)
+    }
+
+    @Test
     fun `nombrePeriodes_horsDe1a4_estIgnore`() {
         val viewModel = createViewModel()
 

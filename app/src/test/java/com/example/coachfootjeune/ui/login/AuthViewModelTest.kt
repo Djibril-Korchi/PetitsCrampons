@@ -50,7 +50,7 @@ class AuthViewModelTest {
         val viewModel = createViewModel()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
-        viewModel.inscription("Karim", "karim@club.fr", "secret123")
+        viewModel.inscription("Karim", "karim@club.fr", "Secret-123abc")
         assertEquals("Karim", viewModel.uiState.value.coachConnecte?.nom)
 
         viewModel.deconnexion()

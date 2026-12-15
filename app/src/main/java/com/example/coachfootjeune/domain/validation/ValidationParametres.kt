@@ -11,6 +11,10 @@ object ValidationParametres {
 
     fun nomValide(nom: String): Boolean = nom.isNotBlank()
 
+    /** Le rappel de changement doit tomber pendant le match : strictement inférieur à sa durée totale. */
+    fun rotationValide(intervalleRotationMinutes: Int, dureeMatchMinutes: Int): Boolean =
+        intervalleRotationMinutes < dureeMatchMinutes
+
     /** Renvoie le nombre de minutes saisi s'il est valide, sinon null. */
     fun minutes(saisie: String): Int? = saisie.trim().toIntOrNull()?.takeIf { it in MINUTES_MIN..MINUTES_MAX }
 }

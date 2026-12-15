@@ -86,6 +86,7 @@ fun PetitCramponApp() {
                     navController.popBackStack()
                 },
                 onSaisie = authViewModel::effacerErreur,
+                emailDejaUtilise = authViewModel::emailDejaUtilise,
             )
         }
         composable(Destinations.EFFECTIF) {

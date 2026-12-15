@@ -5,7 +5,7 @@ import com.example.coachfootjeune.domain.model.MatchFormat
 import com.example.coachfootjeune.domain.model.Parametres
 import com.example.coachfootjeune.domain.validation.ValidationParametres
 
-enum class ErreurChamp { NOM_VIDE, MINUTES_HORS_LIMITES }
+enum class ErreurChamp { NOM_VIDE, MINUTES_HORS_LIMITES, ROTATION_TROP_LONGUE }
 
 /** Formulaire des paramètres : les champs texte gardent la saisie brute, les erreurs en sont déduites. */
 data class ParametresUiState(
@@ -23,8 +23,17 @@ data class ParametresUiState(
     val erreurDureePeriode: ErreurChamp?
         get() = erreurMinutes(dureePeriode)
 
+    /** Durée totale du match (toutes périodes), ou null si la durée d'une période est invalide. */
+    val dureeMatchMinutes: Int?
+        get() = ValidationParametres.minutes(dureePeriode)?.let { it * nombrePeriodes }
+
     val erreurIntervalleRotation: ErreurChamp?
-        get() = erreurMinutes(intervalleRotation)
+        get() {
+            erreurMinutes(intervalleRotation)?.let { return it }
+            val rotation = ValidationParametres.minutes(intervalleRotation) ?: return null
+            val dureeMatch = dureeMatchMinutes ?: return null
+            return if (ValidationParametres.rotationValide(rotation, dureeMatch)) null else ErreurChamp.ROTATION_TROP_LONGUE
+        }
 
     val estValide: Boolean
         get() = erreurNom == null && erreurDureePeriode == null && erreurIntervalleRotation == null
@@ -34,6 +43,7 @@ data class ParametresUiState(
         val duree = ValidationParametres.minutes(dureePeriode) ?: return null
         val rotation = ValidationParametres.minutes(intervalleRotation) ?: return null
         if (!ValidationParametres.nomValide(nomEquipe)) return null
+        if (!ValidationParametres.rotationValide(rotation, duree * nombrePeriodes)) return null
         return Parametres(
             nomEquipe = nomEquipe.trim(),
             categorie = categorie,

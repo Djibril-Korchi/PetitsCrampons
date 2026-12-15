@@ -42,6 +42,8 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         traiter(repository.inscription(nom, email, motDePasse))
     }
 
+    fun emailDejaUtilise(email: String): Boolean = repository.emailDejaUtilise(email)
+
     fun deconnexion() {
         erreur.value = null
         repository.deconnexion()
@@ -71,8 +73,9 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
 fun ErreurAuth.message(): String = when (this) {
     ErreurAuth.CHAMPS_INCOMPLETS -> "Tous les champs sont obligatoires"
     ErreurAuth.EMAIL_INVALIDE -> "L'adresse e-mail n'est pas valide"
-    ErreurAuth.MOT_DE_PASSE_TROP_COURT ->
-        "Le mot de passe doit contenir au moins ${ValidationAuth.LONGUEUR_MIN_MOT_DE_PASSE} caractères"
+    ErreurAuth.MOT_DE_PASSE_TROP_FAIBLE ->
+        "Le mot de passe doit contenir au moins ${ValidationAuth.LONGUEUR_MIN_MOT_DE_PASSE} caractères, " +
+            "dont une majuscule, une minuscule, un chiffre et un caractère spécial"
     ErreurAuth.EMAIL_DEJA_UTILISE -> "Un compte existe déjà avec cet e-mail"
     ErreurAuth.IDENTIFIANTS_INCORRECTS -> "E-mail ou mot de passe incorrect"
 }

@@ -9,15 +9,24 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.security.MessageDigest
+import java.security.SecureRandom
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 
 /** Comptes gardés en mémoire le temps de vie de l'application (comme InMemoryPlayerRepository). */
 class InMemoryAuthRepository : AuthRepository {
 
-    private data class Compte(val coach: Coach, val empreinteMotDePasse: String)
+    /**
+     * RGPD : le mot de passe n'est jamais conservé en clair. On garde seulement un sel aléatoire propre
+     * au compte et l'empreinte PBKDF2 (fonction lente, recommandée par la CNIL) qui en découle.
+     */
+    private class Compte(val coach: Coach, val sel: ByteArray, val empreinteMotDePasse: ByteArray)
 
-    private val comptes = mutableMapOf(
-        EMAIL_DEMO to Compte(Coach(email = EMAIL_DEMO, nom = NOM_DEMO), empreinte(MOT_DE_PASSE_DEMO)),
-    )
+    private val comptes = mutableMapOf<String, Compte>()
+
+    init {
+        comptes[EMAIL_DEMO] = nouveauCompte(Coach(email = EMAIL_DEMO, nom = NOM_DEMO), MOT_DE_PASSE_DEMO)
+    }
 
     private val _coachConnecte = MutableStateFlow<Coach?>(null)
     override val coachConnecte: StateFlow<Coach?> = _coachConnecte.asStateFlow()
@@ -26,7 +35,8 @@ class InMemoryAuthRepository : AuthRepository {
         if (email.isBlank() || motDePasse.isEmpty()) return ResultatAuth.Echec(ErreurAuth.CHAMPS_INCOMPLETS)
 
         val compte = comptes[ValidationAuth.normaliserEmail(email)]
-        if (compte == null || compte.empreinteMotDePasse != empreinte(motDePasse)) {
+        // Même message que le compte existe ou non : on ne révèle pas quels e-mails sont inscrits.
+        if (compte == null || !MessageDigest.isEqual(compte.empreinteMotDePasse, empreinte(motDePasse, compte.sel))) {
             return ResultatAuth.Echec(ErreurAuth.IDENTIFIANTS_INCORRECTS)
         }
         _coachConnecte.value = compte.coach
@@ -39,30 +49,46 @@ class InMemoryAuthRepository : AuthRepository {
         val erreur = when {
             nomPropre.isEmpty() || emailPropre.isEmpty() || motDePasse.isEmpty() -> ErreurAuth.CHAMPS_INCOMPLETS
             !ValidationAuth.emailValide(emailPropre) -> ErreurAuth.EMAIL_INVALIDE
-            !ValidationAuth.motDePasseValide(motDePasse) -> ErreurAuth.MOT_DE_PASSE_TROP_COURT
-            emailPropre in comptes -> ErreurAuth.EMAIL_DEJA_UTILISE
+            emailDejaUtilise(emailPropre) -> ErreurAuth.EMAIL_DEJA_UTILISE
+            !ValidationAuth.motDePasseValide(motDePasse) -> ErreurAuth.MOT_DE_PASSE_TROP_FAIBLE
             else -> null
         }
         if (erreur != null) return ResultatAuth.Echec(erreur)
 
         val coach = Coach(email = emailPropre, nom = nomPropre)
-        comptes[emailPropre] = Compte(coach, empreinte(motDePasse))
+        comptes[emailPropre] = nouveauCompte(coach, motDePasse)
         _coachConnecte.value = coach
         return ResultatAuth.Succes(coach)
     }
+
+    override fun emailDejaUtilise(email: String): Boolean = ValidationAuth.normaliserEmail(email) in comptes
 
     override fun deconnexion() {
         _coachConnecte.value = null
     }
 
-    private fun empreinte(motDePasse: String): String =
-        MessageDigest.getInstance("SHA-256")
-            .digest(motDePasse.toByteArray())
-            .joinToString("") { "%02x".format(it) }
+    private fun nouveauCompte(coach: Coach, motDePasse: String): Compte {
+        val sel = ByteArray(TAILLE_SEL).also { aleatoire.nextBytes(it) }
+        return Compte(coach, sel, empreinte(motDePasse, sel))
+    }
+
+    private fun empreinte(motDePasse: String, sel: ByteArray): ByteArray {
+        val spec = PBEKeySpec(motDePasse.toCharArray(), sel, ITERATIONS, TAILLE_EMPREINTE_BITS)
+        return try {
+            SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+        } finally {
+            spec.clearPassword()
+        }
+    }
 
     companion object {
         const val EMAIL_DEMO = "coach@petitcrampon.fr"
-        const val MOT_DE_PASSE_DEMO = "crampon"
+        const val MOT_DE_PASSE_DEMO = "Crampon2026!"
         private const val NOM_DEMO = "Coach démo"
+
+        private const val TAILLE_SEL = 16
+        private const val ITERATIONS = 120_000
+        private const val TAILLE_EMPREINTE_BITS = 256
+        private val aleatoire = SecureRandom()
     }
 }
