@@ -6,18 +6,38 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.coachfootjeune.CoachFootApplication
+import com.example.coachfootjeune.domain.model.Composition
+import com.example.coachfootjeune.domain.model.Parametres
+import com.example.coachfootjeune.domain.model.Player
 import com.example.coachfootjeune.domain.usecase.InsertMatchUseCase
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 class MatchViewModel(
     private val session: MatchSession,
     private val insertMatch: InsertMatchUseCase,
+    joueursFlow: Flow<List<Player>> = emptyFlow(),
+    compositionFlow: Flow<Composition?> = emptyFlow(),
+    parametresFlow: Flow<Parametres> = emptyFlow(),
 ) : ViewModel() {
-
+    init {
+        viewModelScope.launch {
+            combine(
+                joueursFlow,
+                compositionFlow,
+                parametresFlow
+            ) { joueurs, composition, parametres ->
+                session.preparer(joueurs, composition, parametres)
+            }.collect()
+        }
+    }
     val uiState: StateFlow<MatchUiState> = session.uiState
 
     private val _saveError = MutableStateFlow(false)
@@ -84,6 +104,9 @@ class MatchViewModel(
                 MatchViewModel(
                     session = container.matchSession,
                     insertMatch = InsertMatchUseCase(container.matchRepository),
+                    joueursFlow = container.playerRepository.joueurs,
+                    compositionFlow = container.compositionRepository.compositionValidee,
+                    parametresFlow = container.parametresRepository.parametres,
                 )
             }
         }

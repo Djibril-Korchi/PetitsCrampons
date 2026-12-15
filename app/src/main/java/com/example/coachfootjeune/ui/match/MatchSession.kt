@@ -1,8 +1,10 @@
 package com.example.coachfootjeune.ui.match
 
 import android.os.SystemClock
+import com.example.coachfootjeune.domain.model.Composition
 import com.example.coachfootjeune.domain.model.Equipe
 import com.example.coachfootjeune.domain.model.MatchFormat
+import com.example.coachfootjeune.domain.model.Parametres
 import com.example.coachfootjeune.domain.model.Player
 import com.example.coachfootjeune.domain.model.Poste
 import kotlinx.coroutines.CoroutineScope
@@ -230,6 +232,28 @@ class MatchSession(
         sauvegarder()
     }
 
+    fun preparer(joueurs: List<Player>, composition: Composition?, parametres: Parametres) {
+        val state = _uiState.value
+        val pasCommence = state.ecran == EcranMatch.EN_COURS &&
+                state.enPause && state.periode == 1 && state.tempsEcouleMs == 0L &&
+                state.buts.isEmpty() && state.changements.isEmpty()
+        if (!pasCommence) return
+
+        val equipe = composerEquipe(joueurs, composition, parametres)
+        prochaineRotationMs = parametres.intervalleRotationMs
+        _uiState.update {
+            it.copy(
+                format = equipe.format,
+                terrain = equipe.terrain,
+                banc = equipe.banc,
+                nombrePeriodes = parametres.nombrePeriodes,
+                dureePeriodeMs = parametres.dureePeriodeMs,
+                intervalleRotationMs = parametres.intervalleRotationMs,
+                rotationRestanteMs = parametres.intervalleRotationMs,
+            )
+        }
+    }
+
     fun annulerDernierBut() {
         _uiState.update { it.copy(buts = it.buts.dropLast(1)) }
         sauvegarder()
@@ -330,6 +354,22 @@ class MatchSession(
         const val INTERVALLE_RAFRAICHISSEMENT_MS = 250L
         private const val MINUTE_MS = 60_000L
     }
+}
+
+private data class EquipeDeDepart(
+    val format: MatchFormat,
+    val terrain: List<Player>,
+    val banc: List<Player>,
+)
+
+private fun composerEquipe(joueurs: List<Player>, composition: Composition?, parametres: Parametres): EquipeDeDepart {
+    val format = composition?.format ?: parametres.formatParDefaut
+    val disponibles = joueurs.filter { it.estPresent && !it.estArchive }
+    val titulaires = composition?.titulaires.orEmpty()
+        .mapNotNull { id -> disponibles.find { it.id == id } }
+    val terrain = (titulaires + disponibles.filter { it !in titulaires }).take(format.joueursParEquipe)
+    val banc = disponibles.filter { it !in terrain }
+    return EquipeDeDepart(format, terrain, banc)
 }
 
 val joueursMatchExemple = listOf(
