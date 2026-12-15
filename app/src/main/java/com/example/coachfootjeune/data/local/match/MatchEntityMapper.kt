@@ -1,5 +1,6 @@
-package com.example.coachfootjeune.data.local
+package com.example.coachfootjeune.data.local.match
 
+import com.example.coachfootjeune.data.local.event.EventAnnotationEntity
 import com.example.coachfootjeune.domain.model.Equipe
 import com.example.coachfootjeune.domain.model.EventType
 import com.example.coachfootjeune.domain.model.Match

@@ -1,4 +1,4 @@
-package com.example.coachfootjeune.data.local
+package com.example.coachfootjeune.data.local.match
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

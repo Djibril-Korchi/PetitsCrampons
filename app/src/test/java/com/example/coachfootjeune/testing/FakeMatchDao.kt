@@ -1,11 +1,11 @@
 package com.example.coachfootjeune.testing
 
-import com.example.coachfootjeune.data.local.EventAnnotationEntity
-import com.example.coachfootjeune.data.local.EventWithAnnotation
-import com.example.coachfootjeune.data.local.MatchDao
-import com.example.coachfootjeune.data.local.MatchEntity
-import com.example.coachfootjeune.data.local.MatchEventEntity
-import com.example.coachfootjeune.data.local.MatchWithEvents
+import com.example.coachfootjeune.data.local.event.EventAnnotationEntity
+import com.example.coachfootjeune.data.local.event.EventWithAnnotation
+import com.example.coachfootjeune.data.local.match.MatchDao
+import com.example.coachfootjeune.data.local.match.MatchEntity
+import com.example.coachfootjeune.data.local.match.MatchEventEntity
+import com.example.coachfootjeune.data.local.match.MatchWithEvents
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine

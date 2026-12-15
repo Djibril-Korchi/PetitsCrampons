@@ -1,4 +1,4 @@
-package com.example.coachfootjeune.data.local
+package com.example.coachfootjeune.data.local.match
 
 import androidx.room.Dao
 import androidx.room.Query

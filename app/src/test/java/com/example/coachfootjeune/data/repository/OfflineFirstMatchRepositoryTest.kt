@@ -1,6 +1,6 @@
 package com.example.coachfootjeune.data.repository
 
-import com.example.coachfootjeune.data.local.EventAnnotationEntity
+import com.example.coachfootjeune.data.local.event.EventAnnotationEntity
 import com.example.coachfootjeune.testing.FakeMatchDao
 import com.example.coachfootjeune.testing.FakeMatchRemoteDataSource
 import com.example.coachfootjeune.testing.FakeSyncStateStore

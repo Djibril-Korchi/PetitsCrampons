@@ -1,5 +1,10 @@
 package com.example.coachfootjeune.data.local
 
+import com.example.coachfootjeune.data.local.event.EventAnnotationEntity
+import com.example.coachfootjeune.data.local.event.EventWithAnnotation
+import com.example.coachfootjeune.data.local.match.MatchWithEvents
+import com.example.coachfootjeune.data.local.match.toDomain
+import com.example.coachfootjeune.data.local.match.toEntity
 import com.example.coachfootjeune.testing.matchVoisins
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,7 +46,12 @@ class MatchEntityMapperTest {
         val event = matchVoisins.evenements.first()
         val row = MatchWithEvents(
             match = matchVoisins.toEntity(),
-            events = listOf(EventWithAnnotation(event.toEntity(), EventAnnotationEntity(event.id, true, "Bien joué"))),
+            events = listOf(
+                EventWithAnnotation(
+                    event.toEntity(),
+                    EventAnnotationEntity(event.id, true, "Bien joué")
+                )
+            ),
         )
 
         val mapped = row.toDomain().evenements.single()

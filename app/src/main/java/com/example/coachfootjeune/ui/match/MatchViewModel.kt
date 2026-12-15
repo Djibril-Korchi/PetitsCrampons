@@ -35,13 +35,19 @@ class MatchViewModel(
     val uiState: StateFlow<MatchUiState> = _uiState.asStateFlow()
 
     private var tempsCumuleMs = 0L
+    private var isStart = false
     private var prochaineRotationMs = _uiState.value.intervalleRotationMs
     private var debutCourantMs: Long? = null
     private var ticker: Job? = null
 
+    fun isStart(): Boolean {
+        return isStart
+    }
+
     fun demarrer() {
         val state = _uiState.value
         if (!state.enPause || state.periodeTerminee) return
+        isStart = true
         debutCourantMs = horloge()
         _uiState.update { it.copy(enPause = false) }
         ticker?.cancel()
@@ -55,6 +61,7 @@ class MatchViewModel(
 
     fun mettreEnPause() {
         if (_uiState.value.enPause) return
+        isStart = false
         figerTemps(tempsEcouleActuel())
     }
 

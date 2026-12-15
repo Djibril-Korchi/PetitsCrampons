@@ -80,6 +80,7 @@ fun MatchRoute(
             onAnnulerSelection = viewModel::annulerSelection,
             onTerminerMatch = viewModel::terminerMatch,
             modifier = modifier,
+            isStart = viewModel.isStart()
         )
         EcranMatch.BILAN_MATCH -> state.resultats.lastOrNull()?.let { resultat ->
             BilanMatchScreen(
@@ -115,6 +116,7 @@ fun MatchScreen(
     onAnnulerSelection: () -> Unit,
     onTerminerMatch: () -> Unit,
     modifier: Modifier = Modifier,
+    isStart: Boolean
 ) {
     Column(
         modifier = modifier
@@ -136,6 +138,7 @@ fun MatchScreen(
             onButAdversaire = onButAdversaire,
             onAnnulerBut = onAnnulerBut,
             annulationPossible = state.buts.isNotEmpty(),
+            isStart = isStart
         )
         val dernierBut = state.buts.lastOrNull()
         AnimatedVisibility(visible = dernierBut?.equipe == Equipe.NOUS && dernierBut.buteurId == null) {
@@ -322,14 +325,17 @@ private fun MatchBoutonsBut(
     onButAdversaire: () -> Unit,
     onAnnulerBut: () -> Unit,
     annulationPossible: Boolean,
+    isStart: Boolean
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMedium)) {
             OutlinedButton(
+                enabled = isStart,
                 onClick = onButNous,
                 modifier = Modifier.weight(1f).heightIn(min = Dimens.minTouchTarget),
             ) { Text(stringResource(R.string.match_but_nous), style = MaterialTheme.typography.titleMedium) }
             OutlinedButton(
+                enabled = isStart,
                 onClick = onButAdversaire,
                 modifier = Modifier.weight(1f).heightIn(min = Dimens.minTouchTarget),
             ) { Text(stringResource(R.string.match_but_eux), style = MaterialTheme.typography.titleMedium) }
@@ -470,6 +476,7 @@ private fun MatchScreenPreview() {
             onFaireEntrer = {},
             onAnnulerSelection = {},
             onTerminerMatch = {},
+            isStart = true
         )
     }
 }
@@ -500,6 +507,7 @@ private fun MatchScreenAlertePreview() {
             onFaireEntrer = {},
             onAnnulerSelection = {},
             onTerminerMatch = {},
+            isStart = false
         )
     }
 }

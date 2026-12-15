@@ -1,9 +1,9 @@
 package com.example.coachfootjeune.data.repository
 
-import com.example.coachfootjeune.data.local.MatchDao
+import com.example.coachfootjeune.data.local.match.MatchDao
 import com.example.coachfootjeune.data.local.SyncStateStore
-import com.example.coachfootjeune.data.local.toDomain
-import com.example.coachfootjeune.data.local.toEntity
+import com.example.coachfootjeune.data.local.match.toDomain
+import com.example.coachfootjeune.data.local.match.toEntity
 import com.example.coachfootjeune.data.network.MatchRemoteDataSource
 import com.example.coachfootjeune.domain.model.Match
 import com.example.coachfootjeune.domain.repository.MatchRepository
