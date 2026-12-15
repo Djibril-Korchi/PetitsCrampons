@@ -130,4 +130,6 @@
     <string name="bilan_match_suivant">Match suivant</string>
     <string name="bilan_terminer_plateau">Terminer le plateau</string>
     <string name="bilan_terminer">Terminer</string>
+    <string name="notification_canal_chrono">Chrono de match</string>
+    <string name="notification_match_titre">Match %1$d · %2$s</string>
 </resources>
