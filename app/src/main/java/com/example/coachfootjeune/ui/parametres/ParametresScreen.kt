@@ -1,28 +1,26 @@
 package com.example.coachfootjeune.ui.parametres
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -35,25 +33,27 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.coachfootjeune.R
 import com.example.coachfootjeune.domain.model.Categorie
 import com.example.coachfootjeune.domain.model.MatchFormat
 import com.example.coachfootjeune.domain.model.Parametres
 import com.example.coachfootjeune.domain.validation.ValidationParametres
+import com.example.coachfootjeune.ui.commun.CarteSection
+import com.example.coachfootjeune.ui.commun.EnTeteEcran
+import com.example.coachfootjeune.ui.commun.TitreSection
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
 import com.example.coachfootjeune.ui.theme.Dimens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Temps laissé à la Snackbar de confirmation avant de revenir en arrière. */
 private const val DELAI_RETOUR_MS = 1_200L
 
 @Composable
@@ -65,10 +65,11 @@ fun ParametresRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val retour by rememberUpdatedState(onRetour)
+    val messageEnregistre = stringResource(R.string.parametres_enregistres)
 
     LaunchedEffect(state.enregistre) {
         if (state.enregistre) {
-            launch { snackbarHostState.showSnackbar("Paramètres enregistrés") }
+            launch { snackbarHostState.showSnackbar(messageEnregistre) }
             delay(DELAI_RETOUR_MS)
             retour()
         }
@@ -106,17 +107,19 @@ fun ParametresScreen(
 ) {
     Scaffold(
         modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingSmall),
+                .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMedium),
         ) {
-            EnTeteParametres(onRetour = onRetour)
+            EnTeteEcran(titre = stringResource(R.string.parametres_titre), onRetour = onRetour)
             SectionEquipe(state = state, onNomEquipe = onNomEquipe, onCategorie = onCategorie)
             SectionMatch(
                 state = state,
@@ -128,24 +131,15 @@ fun ParametresScreen(
             Button(
                 onClick = onEnregistrer,
                 enabled = !state.enregistre,
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.minTouchTarget),
             ) {
-                Text("Enregistrer")
+                Text(stringResource(R.string.commun_enregistrer), style = MaterialTheme.typography.titleMedium)
             }
             Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-            HorizontalDivider()
             BoutonDeconnexion(onDeconnexion = onDeconnexion)
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
         }
-    }
-}
-
-@Composable
-private fun EnTeteParametres(onRetour: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onRetour) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
-        }
-        Text("Paramètres", style = MaterialTheme.typography.headlineMedium)
     }
 }
 
@@ -155,19 +149,20 @@ private fun SectionEquipe(
     onNomEquipe: (String) -> Unit,
     onCategorie: (Categorie) -> Unit,
 ) {
-    Section(titre = "Équipe") {
+    Section(titre = stringResource(R.string.parametres_section_equipe)) {
         OutlinedTextField(
             value = state.nomEquipe,
             onValueChange = onNomEquipe,
-            label = { Text("Nom de l'équipe") },
+            label = { Text(stringResource(R.string.parametres_nom_equipe)) },
             isError = state.erreurNom != null,
             supportingText = { state.erreurNom?.let { Text(messageErreur(it)) } },
             singleLine = true,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth(),
         )
         ChoixParPuces(
-            titre = "Catégorie",
+            titre = stringResource(R.string.parametres_categorie),
             options = Categorie.entries,
             selection = state.categorie,
             libelle = { it.libelle },
@@ -183,23 +178,23 @@ private fun SectionMatch(
     onNombrePeriodes: (Int) -> Unit,
     onDureePeriode: (String) -> Unit,
 ) {
-    Section(titre = "Match") {
+    Section(titre = stringResource(R.string.parametres_section_match)) {
         ChoixParPuces(
-            titre = "Format par défaut",
+            titre = stringResource(R.string.parametres_format_defaut),
             options = MatchFormat.entries,
             selection = state.formatParDefaut,
-            libelle = { "À ${it.joueursParEquipe}" },
+            libelle = { stringResource(R.string.format_joueurs, it.joueursParEquipe) },
             onChoix = onFormat,
         )
         ChoixParPuces(
-            titre = "Nombre de périodes",
+            titre = stringResource(R.string.parametres_nombre_periodes),
             options = ValidationParametres.periodesPossibles.toList(),
             selection = state.nombrePeriodes,
             libelle = { it.toString() },
             onChoix = onNombrePeriodes,
         )
         ChampMinutes(
-            libelle = "Durée d'une période",
+            libelle = stringResource(R.string.parametres_duree_periode),
             valeur = state.dureePeriode,
             erreur = state.erreurDureePeriode,
             onValeur = onDureePeriode,
@@ -209,27 +204,27 @@ private fun SectionMatch(
 
 @Composable
 private fun SectionRotation(state: ParametresUiState, onIntervalleRotation: (String) -> Unit) {
-    Section(titre = "Rotation") {
+    Section(titre = stringResource(R.string.parametres_section_rotation)) {
         Text(
-            "Pendant le match, un rappel invite à faire tourner les joueurs à cet intervalle.",
+            stringResource(R.string.parametres_rotation_description),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         ChampMinutes(
-            libelle = "Rappel de changement toutes les",
+            libelle = stringResource(R.string.parametres_rotation_libelle),
             valeur = state.intervalleRotation,
             erreur = state.erreurIntervalleRotation,
             onValeur = onIntervalleRotation,
             imeAction = ImeAction.Done,
-            aide = state.dureeMatchMinutes?.let { "Inférieur à la durée du match ($it min)" },
+            aide = state.dureeMatchMinutes?.let { stringResource(R.string.parametres_rotation_aide, it) },
         )
     }
 }
 
 @Composable
 private fun Section(titre: String, contenu: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
-        Text(titre, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    CarteSection {
+        TitreSection(texte = titre, couleur = MaterialTheme.colorScheme.primary)
         contenu()
     }
 }
@@ -239,20 +234,19 @@ private fun <T> ChoixParPuces(
     titre: String,
     options: List<T>,
     selection: T,
-    libelle: (T) -> String,
+    libelle: @Composable (T) -> String,
     onChoix: (T) -> Unit,
 ) {
-    Column {
-        Text(titre, style = MaterialTheme.typography.labelLarge)
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
-        ) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall)) {
+        Text(titre, style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
             options.forEach { option ->
                 FilterChip(
                     selected = option == selection,
                     onClick = { onChoix(option) },
-                    label = { Text(libelle(option)) },
+                    label = { Text(libelle(option), style = MaterialTheme.typography.labelLarge) },
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.heightIn(min = Dimens.minTouchTarget - Dimens.spacingSmall),
                 )
             }
         }
@@ -272,13 +266,14 @@ private fun ChampMinutes(
         value = valeur,
         onValueChange = onValeur,
         label = { Text(libelle) },
-        suffix = { Text("min") },
+        suffix = { Text(stringResource(R.string.parametres_minutes_suffixe)) },
         isError = erreur != null,
         supportingText = {
             Text(erreur?.let { messageErreur(it) } ?: aide ?: messageErreur(ErreurChamp.MINUTES_HORS_LIMITES))
         },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = imeAction),
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -288,19 +283,22 @@ private fun BoutonDeconnexion(onDeconnexion: () -> Unit) {
     OutlinedButton(
         onClick = onDeconnexion,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        border = BorderStroke(Dimens.borderThin, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.minTouchTarget),
     ) {
-        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(Dimens.iconSmall))
         Spacer(modifier = Modifier.size(Dimens.spacingSmall))
-        Text("Se déconnecter")
+        Text(stringResource(R.string.accueil_deconnexion))
     }
 }
 
+@Composable
 private fun messageErreur(erreur: ErreurChamp): String = when (erreur) {
-    ErreurChamp.NOM_VIDE -> "Le nom de l'équipe est obligatoire"
+    ErreurChamp.NOM_VIDE -> stringResource(R.string.parametres_erreur_nom)
     ErreurChamp.MINUTES_HORS_LIMITES ->
-        "Entre ${ValidationParametres.MINUTES_MIN} et ${ValidationParametres.MINUTES_MAX} minutes"
-    ErreurChamp.ROTATION_TROP_LONGUE -> "Le rappel de changement doit être inférieur à la durée du match"
+        stringResource(R.string.parametres_erreur_minutes, ValidationParametres.MINUTES_MIN, ValidationParametres.MINUTES_MAX)
+    ErreurChamp.ROTATION_TROP_LONGUE -> stringResource(R.string.parametres_erreur_rotation)
 }
 
 @Composable

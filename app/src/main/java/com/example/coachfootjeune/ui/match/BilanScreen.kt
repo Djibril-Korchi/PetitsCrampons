@@ -15,6 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,12 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.coachfootjeune.R
 import com.example.coachfootjeune.domain.model.Equipe
 import com.example.coachfootjeune.domain.model.Player
+import com.example.coachfootjeune.ui.commun.CarteSection
+import com.example.coachfootjeune.ui.commun.TitreSection
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
 import com.example.coachfootjeune.ui.theme.Dimens
 
@@ -44,40 +47,53 @@ fun BilanMatchScreen(
 ) {
     var adversaireSuivant by rememberSaveable { mutableStateOf("") }
     BilanColonne(modifier = modifier) {
-        Text(
-            text = stringResource(R.string.bilan_match_titre, resultat.numeroMatch),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = stringResource(R.string.match_contre, nomAdversaire(resultat.adversaire)),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = stringResource(R.string.match_score, resultat.scoreNous, resultat.scoreAdversaire),
-            style = MaterialTheme.typography.displayMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall)) {
+            Text(
+                text = stringResource(R.string.bilan_match_titre, resultat.numeroMatch),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Text(
+                text = stringResource(R.string.match_contre, nomAdversaire(resultat.adversaire)),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Surface(
+            color = MaterialTheme.colorScheme.inverseSurface,
+            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+            shape = MaterialTheme.shapes.extraLarge,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = stringResource(R.string.match_score, resultat.scoreNous, resultat.scoreAdversaire),
+                style = MaterialTheme.typography.displayLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(vertical = Dimens.spacingLarge),
+            )
+        }
         BilanButeurs(buteurs = listOf(resultat).buteurs(joueurs))
         BilanChangements(changements = resultat.changements, avecNumeroMatch = false)
-        OutlinedTextField(
-            value = adversaireSuivant,
-            onValueChange = { adversaireSuivant = it },
-            label = { Text(stringResource(R.string.bilan_adversaire_suivant)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Button(
-            onClick = { onMatchSuivant(adversaireSuivant) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = Dimens.minTouchTarget),
-        ) { Text(stringResource(R.string.bilan_match_suivant)) }
+        CarteSection {
+            OutlinedTextField(
+                value = adversaireSuivant,
+                onValueChange = { adversaireSuivant = it },
+                label = { Text(stringResource(R.string.bilan_adversaire_suivant)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = { onMatchSuivant(adversaireSuivant) },
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Dimens.minTouchTarget),
+            ) { Text(stringResource(R.string.bilan_match_suivant), style = MaterialTheme.typography.titleMedium) }
+        }
         OutlinedButton(
             onClick = onTerminerPlateau,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = Dimens.minTouchTarget),
@@ -93,20 +109,21 @@ fun BilanPlateauScreen(
     modifier: Modifier = Modifier,
 ) {
     BilanColonne(modifier = modifier) {
-        Text(
-            text = stringResource(R.string.bilan_plateau_titre),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = stringResource(
-                R.string.bilan_separateur,
-                pluralStringResource(R.plurals.bilan_nombre_matchs, resultats.size, resultats.size),
-                pluralStringResource(R.plurals.bilan_nombre_enfants, joueurs.size, joueurs.size),
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall)) {
+            Text(
+                text = stringResource(R.string.bilan_plateau_titre),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Text(
+                text = stringResource(
+                    R.string.bilan_separateur,
+                    pluralStringResource(R.plurals.bilan_nombre_matchs, resultats.size, resultats.size),
+                    pluralStringResource(R.plurals.bilan_nombre_enfants, joueurs.size, joueurs.size),
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         BilanSection(titre = stringResource(R.string.bilan_resultats)) {
             resultats.forEach { resultat ->
                 BilanLigne(
@@ -116,6 +133,7 @@ fun BilanPlateauScreen(
                         nomAdversaire(resultat.adversaire),
                     ),
                     droite = stringResource(R.string.match_score, resultat.scoreNous, resultat.scoreAdversaire),
+                    fort = true,
                 )
             }
         }
@@ -123,10 +141,11 @@ fun BilanPlateauScreen(
         BilanChangements(changements = resultats.changements(), avecNumeroMatch = true)
         Button(
             onClick = onTerminer,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = Dimens.minTouchTarget),
-        ) { Text(stringResource(R.string.bilan_terminer)) }
+        ) { Text(stringResource(R.string.bilan_terminer), style = MaterialTheme.typography.titleMedium) }
     }
 }
 
@@ -136,7 +155,7 @@ private fun BilanColonne(modifier: Modifier, content: @Composable ColumnScope.()
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingSmall),
+            .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMedium),
         content = content,
     )
@@ -144,21 +163,24 @@ private fun BilanColonne(modifier: Modifier, content: @Composable ColumnScope.()
 
 @Composable
 private fun BilanSection(titre: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
-        Text(
-            text = titre,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    CarteSection {
+        TitreSection(texte = titre)
         content()
     }
 }
 
 @Composable
-private fun BilanLigne(gauche: String, droite: String) {
-    Row(modifier = Modifier.fillMaxWidth()) {
+private fun BilanLigne(gauche: String, droite: String, fort: Boolean = false) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = Dimens.spacingXSmall),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(gauche, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Text(droite, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        Text(
+            droite,
+            style = if (fort) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyMedium,
+            color = if (fort) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -168,9 +190,14 @@ private fun BilanButeurs(buteurs: List<ButeurBilan>) {
         val texte = if (buteurs.isEmpty()) {
             stringResource(R.string.bilan_aucun_buteur)
         } else {
-            buteurs.map { stringResource(R.string.bilan_buteur, it.joueur.prenom, it.buts) }.joinToString(" · ")
+            buteurs.map { stringResource(R.string.bilan_buteur, it.joueur.prenom, it.buts) }
+                .joinToString(stringResource(R.string.bilan_separateur_liste))
         }
-        Text(texte, style = MaterialTheme.typography.bodyLarge)
+        Text(
+            texte,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (buteurs.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
@@ -180,7 +207,11 @@ private fun BilanChangements(changements: List<Changement>, avecNumeroMatch: Boo
         titre = pluralStringResource(R.plurals.bilan_changements, changements.size, changements.size),
     ) {
         if (changements.isEmpty()) {
-            Text(stringResource(R.string.bilan_aucun_changement), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.bilan_aucun_changement),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         changements.forEach { changement ->
             BilanLigne(

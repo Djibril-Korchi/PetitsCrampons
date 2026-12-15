@@ -1,19 +1,24 @@
 package com.example.coachfootjeune.ui.players
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -24,11 +29,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.example.coachfootjeune.R
 import com.example.coachfootjeune.domain.model.Player
 import com.example.coachfootjeune.domain.model.Poste
+import com.example.coachfootjeune.ui.commun.CarteSection
+import com.example.coachfootjeune.ui.commun.EnTeteEcran
+import com.example.coachfootjeune.ui.commun.PastilleNumero
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
+import com.example.coachfootjeune.ui.theme.Dimens
 
 @Composable
 fun EditPlayerScreen(
@@ -47,53 +57,49 @@ fun EditPlayerScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
-            .safeDrawingPadding(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .safeDrawingPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingMedium),
     ) {
-        Text("Modifier le joueur", style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(
-            value = prenom.value,
-            onValueChange = { prenom.value = it; erreurPrenom.value = false },
-            label = { Text("Prénom") },
-            isError = erreurPrenom.value,
-            supportingText = { if (erreurPrenom.value) Text("Le prénom est obligatoire") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+        EnTeteEcran(
+            titre = stringResource(R.string.joueur_modifier_titre),
+            onRetour = onRetour,
+            actions = { PastilleNumero(numero = joueur.numeroMaillot, modifier = Modifier.padding(end = Dimens.spacingSmall)) },
         )
-        Text("Poste préféré", style = MaterialTheme.typography.labelLarge)
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Poste.entries.forEach { p ->
-                FilterChip(
-                    selected = poste.value == p,
-                    onClick = {
-                        poste.value = p
-                        estGardien.value = p == Poste.GARDIEN
-                        erreurPoste.value = false
-                    },
-                    label = { Text(p.libelle) },
-                )
-            }
-        }
-        if (erreurPoste.value) {
-            Text(
-                "Le poste est obligatoire",
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
+        CarteSection {
+            OutlinedTextField(
+                value = prenom.value,
+                onValueChange = { prenom.value = it; erreurPrenom.value = false },
+                label = { Text(stringResource(R.string.joueur_prenom)) },
+                isError = erreurPrenom.value,
+                supportingText = { if (erreurPrenom.value) Text(stringResource(R.string.joueur_erreur_prenom)) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = estGardien.value, onCheckedChange = { estGardien.value = it })
-            Text("Gardien de but")
+        CarteSection {
+            ChoixPoste(
+                poste = poste.value,
+                erreur = erreurPoste.value,
+                onChoix = { p ->
+                    poste.value = p
+                    estGardien.value = p == Poste.GARDIEN
+                    erreurPoste.value = false
+                },
+            )
+            CaseGardien(estGardien = estGardien.value, onChange = { estGardien.value = it })
         }
 
-        // Boutons
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onRetour, modifier = Modifier.weight(1f)) {
-                Text("Annuler")
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
+            OutlinedButton(
+                onClick = onRetour,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.weight(1f).heightIn(min = Dimens.minTouchTarget),
+            ) {
+                Text(stringResource(R.string.commun_annuler))
             }
             Button(
                 onClick = {
@@ -110,36 +116,46 @@ fun EditPlayerScreen(
                         )
                     }
                 },
-                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.weight(1f).heightIn(min = Dimens.minTouchTarget),
             ) {
-                Text("Enregistrer")
+                Text(stringResource(R.string.commun_enregistrer))
             }
         }
         OutlinedButton(
             onClick = { confirmationArchivage.value = true },
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(Dimens.borderThin, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.minTouchTarget),
         ) {
-            Text("Archiver")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
+                Icon(Icons.Outlined.Archive, contentDescription = null, modifier = Modifier.size(Dimens.iconSmall))
+                Text(stringResource(R.string.joueur_archiver))
+            }
         }
     }
 
     if (confirmationArchivage.value) {
         AlertDialog(
             onDismissRequest = { confirmationArchivage.value = false },
-            title = { Text("Archiver ${joueur.prenom} ?") },
-            text = { Text("Le joueur n'apparaîtra plus dans l'effectif.") },
+            icon = { Icon(Icons.Outlined.Archive, contentDescription = null) },
+            title = { Text(stringResource(R.string.joueur_archiver_titre, joueur.prenom)) },
+            text = { Text(stringResource(R.string.joueur_archiver_message)) },
             confirmButton = {
-                TextButton(onClick = {
-                    confirmationArchivage.value = false
-                    onArchiver()
-                }) {
-                    Text("Archiver")
+                TextButton(
+                    onClick = {
+                        confirmationArchivage.value = false
+                        onArchiver()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text(stringResource(R.string.joueur_archiver))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmationArchivage.value = false }) {
-                    Text("Annuler")
+                    Text(stringResource(R.string.commun_annuler))
                 }
             },
         )

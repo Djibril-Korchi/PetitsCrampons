@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -19,13 +20,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.example.coachfootjeune.R
 import com.example.coachfootjeune.data.repository.InMemoryAuthRepository
 import com.example.coachfootjeune.domain.validation.ValidationAuth
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
+import com.example.coachfootjeune.ui.theme.Dimens
 
 @Composable
 fun LoginScreen(
@@ -39,13 +43,17 @@ fun LoginScreen(
     val erreurEmail = rememberSaveable { mutableStateOf<String?>(null) }
     val erreurMotDePasse = rememberSaveable { mutableStateOf<String?>(null) }
 
+    val messageEmailObligatoire = stringResource(R.string.auth_erreur_email_obligatoire)
+    val messageEmailInvalide = stringResource(R.string.auth_erreur_email_invalide)
+    val messageMotDePasseObligatoire = stringResource(R.string.auth_erreur_mot_de_passe_obligatoire)
+
     val valider = {
         erreurEmail.value = when {
-            email.value.isBlank() -> "L'e-mail est obligatoire"
-            !ValidationAuth.emailValide(email.value) -> "L'adresse e-mail n'est pas valide"
+            email.value.isBlank() -> messageEmailObligatoire
+            !ValidationAuth.emailValide(email.value) -> messageEmailInvalide
             else -> null
         }
-        erreurMotDePasse.value = if (motDePasse.value.isEmpty()) "Le mot de passe est obligatoire" else null
+        erreurMotDePasse.value = if (motDePasse.value.isEmpty()) messageMotDePasseObligatoire else null
         if (erreurEmail.value == null && erreurMotDePasse.value == null) {
             onConnexion(email.value, motDePasse.value)
         }
@@ -57,38 +65,55 @@ fun LoginScreen(
             .safeDrawingPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingMedium),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
     ) {
-        EnTeteAuth(titre = "Connexion", sousTitre = "Retrouvez votre effectif et vos matchs.")
+        EnTeteAuth(
+            titre = stringResource(R.string.connexion_titre),
+            sousTitre = stringResource(R.string.connexion_sous_titre),
+        )
         OutlinedTextField(
             value = email.value,
             onValueChange = { email.value = it; erreurEmail.value = null; onSaisie() },
-            label = { Text("E-mail") },
+            label = { Text(stringResource(R.string.auth_email)) },
             isError = erreurEmail.value != null,
             supportingText = { erreurEmail.value?.let { Text(it) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
             singleLine = true,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth(),
         )
         ChampMotDePasse(
             valeur = motDePasse.value,
             onValeurChange = { motDePasse.value = it; erreurMotDePasse.value = null; onSaisie() },
-            libelle = "Mot de passe",
+            libelle = stringResource(R.string.auth_mot_de_passe),
             messageErreur = erreurMotDePasse.value,
             imeAction = ImeAction.Done,
         )
         MessageErreurAuth(erreur)
-        Button(onClick = valider, modifier = Modifier.fillMaxWidth()) {
-            Text("Se connecter")
+        Button(
+            onClick = valider,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.minTouchTarget),
+        ) {
+            Text(stringResource(R.string.connexion_bouton), style = MaterialTheme.typography.titleMedium)
         }
-        TextButton(onClick = onAllerInscription, modifier = Modifier.fillMaxWidth()) {
-            Text("Pas encore de compte ? Créer un compte")
+        TextButton(
+            onClick = onAllerInscription,
+            modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.minTouchTarget),
+        ) {
+            Text(stringResource(R.string.connexion_aller_inscription))
         }
         Text(
-            "Compte de démonstration : ${InMemoryAuthRepository.EMAIL_DEMO} / ${InMemoryAuthRepository.MOT_DE_PASSE_DEMO}",
+            stringResource(
+                R.string.connexion_compte_demo,
+                InMemoryAuthRepository.EMAIL_DEMO,
+                InMemoryAuthRepository.MOT_DE_PASSE_DEMO,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

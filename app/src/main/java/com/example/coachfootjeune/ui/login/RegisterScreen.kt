@@ -4,24 +4,25 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,15 +31,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.example.coachfootjeune.R
 import com.example.coachfootjeune.domain.validation.RegleMotDePasse
 import com.example.coachfootjeune.domain.validation.ValidationAuth
+import com.example.coachfootjeune.ui.commun.CarteSection
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
+import com.example.coachfootjeune.ui.theme.Dimens
 
 @Composable
 fun RegisterScreen(
@@ -59,23 +63,31 @@ fun RegisterScreen(
     val consentement = rememberSaveable { mutableStateOf(false) }
     val erreurConsentement = rememberSaveable { mutableStateOf<String?>(null) }
 
+    val messageNomObligatoire = stringResource(R.string.inscription_erreur_nom_obligatoire)
+    val messageEmailObligatoire = stringResource(R.string.auth_erreur_email_obligatoire)
+    val messageEmailInvalide = stringResource(R.string.auth_erreur_email_invalide)
+    val messageEmailUtilise = stringResource(R.string.inscription_erreur_email_utilise)
+    val messageMotDePasseRegles = stringResource(R.string.inscription_erreur_mot_de_passe_regles)
+    val messageConfirmation = stringResource(R.string.inscription_erreur_confirmation)
+    val messageConsentement = stringResource(R.string.inscription_erreur_consentement)
+
     val valider = {
-        erreurNom.value = if (nom.value.isBlank()) "Le nom est obligatoire" else null
+        erreurNom.value = if (nom.value.isBlank()) messageNomObligatoire else null
         erreurEmail.value = when {
-            email.value.isBlank() -> "L'e-mail est obligatoire"
-            !ValidationAuth.emailValide(email.value) -> "L'adresse e-mail n'est pas valide"
-            emailDejaUtilise(email.value) -> "Un compte existe déjà avec cet e-mail"
+            email.value.isBlank() -> messageEmailObligatoire
+            !ValidationAuth.emailValide(email.value) -> messageEmailInvalide
+            emailDejaUtilise(email.value) -> messageEmailUtilise
             else -> null
         }
         erreurMotDePasse.value = if (!ValidationAuth.motDePasseValide(motDePasse.value)) {
-            "Le mot de passe ne respecte pas toutes les règles"
+            messageMotDePasseRegles
         } else {
             null
         }
         erreurConfirmation.value =
-            if (confirmation.value != motDePasse.value) "Les mots de passe ne correspondent pas" else null
+            if (confirmation.value != motDePasse.value) messageConfirmation else null
         erreurConsentement.value =
-            if (!consentement.value) "Vous devez accepter le traitement de vos données pour créer un compte" else null
+            if (!consentement.value) messageConsentement else null
 
         val toutEstValide = listOf(erreurNom, erreurEmail, erreurMotDePasse, erreurConfirmation, erreurConsentement)
             .all { it.value == null }
@@ -88,34 +100,39 @@ fun RegisterScreen(
             .safeDrawingPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingMedium),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
     ) {
-        EnTeteAuth(titre = "Créer un compte", sousTitre = "Gérez votre équipe en quelques secondes.")
+        EnTeteAuth(
+            titre = stringResource(R.string.inscription_titre),
+            sousTitre = stringResource(R.string.inscription_sous_titre),
+        )
         OutlinedTextField(
             value = nom.value,
             onValueChange = { nom.value = it; erreurNom.value = null; onSaisie() },
-            label = { Text("Nom du coach") },
+            label = { Text(stringResource(R.string.inscription_nom)) },
             isError = erreurNom.value != null,
             supportingText = { erreurNom.value?.let { Text(it) } },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
             singleLine = true,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
             value = email.value,
             onValueChange = { email.value = it; erreurEmail.value = null; onSaisie() },
-            label = { Text("E-mail") },
+            label = { Text(stringResource(R.string.auth_email)) },
             isError = erreurEmail.value != null,
             supportingText = { erreurEmail.value?.let { Text(it) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
             singleLine = true,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth(),
         )
         ChampMotDePasse(
             valeur = motDePasse.value,
             onValeurChange = { motDePasse.value = it; erreurMotDePasse.value = null; onSaisie() },
-            libelle = "Mot de passe",
+            libelle = stringResource(R.string.auth_mot_de_passe),
             messageErreur = erreurMotDePasse.value,
             imeAction = ImeAction.Next,
         )
@@ -123,7 +140,7 @@ fun RegisterScreen(
         ChampMotDePasse(
             valeur = confirmation.value,
             onValeurChange = { confirmation.value = it; erreurConfirmation.value = null; onSaisie() },
-            libelle = "Confirmer le mot de passe",
+            libelle = stringResource(R.string.inscription_confirmer_mot_de_passe),
             messageErreur = erreurConfirmation.value,
             imeAction = ImeAction.Done,
         )
@@ -133,29 +150,40 @@ fun RegisterScreen(
             messageErreur = erreurConsentement.value,
         )
         MessageErreurAuth(erreur)
-        Button(onClick = valider, modifier = Modifier.fillMaxWidth()) {
-            Text("Créer mon compte")
+        Button(
+            onClick = valider,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.minTouchTarget),
+        ) {
+            Text(stringResource(R.string.inscription_bouton), style = MaterialTheme.typography.titleMedium)
         }
-        TextButton(onClick = onAllerConnexion, modifier = Modifier.fillMaxWidth()) {
-            Text("Déjà un compte ? Se connecter")
+        TextButton(
+            onClick = onAllerConnexion,
+            modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.minTouchTarget),
+        ) {
+            Text(stringResource(R.string.inscription_aller_connexion))
         }
     }
 }
 
-/** Liste des règles du mot de passe, cochées au fur et à mesure de la saisie. */
 @Composable
 private fun ReglesMotDePasse(motDePasse: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(
+        modifier = Modifier.padding(horizontal = Dimens.spacingXSmall),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall),
+    ) {
         RegleMotDePasse.entries.forEach { regle ->
             val respectee = regle.estRespectee(motDePasse)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     if (respectee) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                    contentDescription = if (respectee) "Règle respectée" else "Règle non respectée",
-                    tint = if (respectee) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp),
+                    contentDescription = stringResource(
+                        if (respectee) R.string.inscription_regle_respectee else R.string.inscription_regle_non_respectee,
+                    ),
+                    tint = if (respectee) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.size(Dimens.iconSmall),
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(Dimens.spacingSmall))
                 Text(
                     regle.libelle,
                     style = MaterialTheme.typography.bodySmall,
@@ -166,10 +194,9 @@ private fun ReglesMotDePasse(motDePasse: String) {
     }
 }
 
-/** Information et consentement RGPD avant la création du compte. */
 @Composable
 private fun ConsentementRgpd(accepte: Boolean, onChange: (Boolean) -> Unit, messageErreur: String?) {
-    Column {
+    CarteSection {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -177,15 +204,14 @@ private fun ConsentementRgpd(accepte: Boolean, onChange: (Boolean) -> Unit, mess
                 .toggleable(value = accepte, role = Role.Checkbox, onValueChange = onChange),
         ) {
             Checkbox(checked = accepte, onCheckedChange = null)
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(Dimens.spacingMedium))
             Text(
-                "J'accepte que mon nom et mon e-mail soient utilisés uniquement pour gérer mon compte coach.",
+                stringResource(R.string.inscription_consentement),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
         Text(
-            "Conformément au RGPD, votre mot de passe n'est jamais stocké en clair et vos données ne sont pas " +
-                "transmises à des tiers. Vous pouvez demander leur consultation ou leur suppression à tout moment.",
+            stringResource(R.string.inscription_rgpd),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -2,6 +2,7 @@ package com.example.coachfootjeune.ui.history
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Slideshow
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -35,8 +37,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +52,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,8 +66,8 @@ import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
 import com.example.coachfootjeune.ui.theme.Dimens
 import java.time.LocalDate
 
-private val minuteColumnWidth = 40.dp
-private val dotSize = 12.dp
+private val minuteColumnWidth = 44.dp
+private val dotSize = 14.dp
 private val lineWidth = 2.dp
 
 @Composable
@@ -99,18 +105,25 @@ fun MatchDetailScreen(
             if (match != null && match.evenements.isNotEmpty()) {
                 Button(
                     onClick = { onOpenReview(match.id) },
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
                         .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingSmall)
                         .heightIn(min = Dimens.minTouchTarget),
                 ) {
-                    Text(stringResource(R.string.review_open))
+                    Icon(Icons.Default.Slideshow, contentDescription = null, modifier = Modifier.size(Dimens.iconSmall))
+                    Text(
+                        stringResource(R.string.review_open),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(start = Dimens.spacingSmall),
+                    )
                 }
             }
         },
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 title = { state.match?.let { MatchDetailHeader(match = it) } },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -163,14 +176,15 @@ private fun FilterBar(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = Dimens.spacingLarge),
+            .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingXSmall),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
     ) {
         FiltreType.entries.forEach { type ->
             FilterChip(
                 selected = type == filtreType,
                 onClick = { onSelectFiltreType(type) },
-                label = { Text(stringResource(filtreLabel(type))) },
+                label = { Text(stringResource(filtreLabel(type)), style = MaterialTheme.typography.labelLarge) },
+                shape = MaterialTheme.shapes.medium,
             )
         }
         if (joueurs.isNotEmpty()) {
@@ -191,7 +205,8 @@ private fun PlayerFilterChip(
         FilterChip(
             selected = selection != null,
             onClick = { expanded = true },
-            label = { Text(selection?.nom ?: stringResource(R.string.filter_joueur)) },
+            label = { Text(selection?.nom ?: stringResource(R.string.filter_joueur), style = MaterialTheme.typography.labelLarge) },
+            shape = MaterialTheme.shapes.medium,
             trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -230,6 +245,8 @@ private fun MatchDetailHeader(match: Match) {
         Text(
             text = stringResource(R.string.match_detail_title, match.adversaire, match.scoreEquipe, match.scoreAdversaire),
             style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = stringResource(
@@ -246,7 +263,7 @@ private fun MatchDetailHeader(match: Match) {
 @Composable
 private fun Timeline(items: List<TimelineItem>) {
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingMedium),
+        contentPadding = PaddingValues(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingMedium),
     ) {
         items(items, key = { it.eventId }) { item ->
             TimelineRow(item = item, isLast = item == items.last())
@@ -266,9 +283,10 @@ private fun TimelineRow(item: TimelineItem, isLast: Boolean) {
     ) {
         Text(
             text = stringResource(R.string.match_detail_minute, item.minute),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(minuteColumnWidth).padding(top = 2.dp),
+            style = MaterialTheme.typography.titleSmall,
+            color = if (isHighlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(minuteColumnWidth).padding(top = 1.dp),
         )
         Box(modifier = Modifier.width(dotSize).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
             if (!isLast) {
@@ -284,21 +302,44 @@ private fun TimelineRow(item: TimelineItem, isLast: Boolean) {
                     .padding(top = 4.dp)
                     .size(dotSize)
                     .background(
+                        color = if (isHighlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLowest,
+                        shape = CircleShape,
+                    )
+                    .border(
+                        width = lineWidth,
                         color = if (isHighlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                         shape = CircleShape,
                     ),
             )
         }
-        Column(modifier = Modifier.weight(1f).padding(bottom = Dimens.spacingMedium)) {
-            Text(text = timelineTitle(item), style = MaterialTheme.typography.titleSmall)
+        Column(
+            modifier = Modifier.weight(1f).padding(start = Dimens.spacingXSmall, bottom = Dimens.spacingLarge),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = timelineTitle(item),
+                style = MaterialTheme.typography.titleMedium,
+                color = if (isHighlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            )
             timelineScore(item)?.let {
-                Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(text = it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
             }
             item.commentaire?.let {
                 Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             annotationText(item)?.let {
-                Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.padding(top = Dimens.spacingXSmall),
+                ) {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = Dimens.spacingSmall, vertical = Dimens.spacingXSmall),
+                    )
+                }
             }
         }
     }
@@ -317,8 +358,9 @@ private fun DetailMessage(text: String, isError: Boolean = false) {
     Box(modifier = Modifier.fillMaxSize().padding(Dimens.spacingLarge), contentAlignment = Alignment.Center) {
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
     }
 }

@@ -7,12 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,13 +19,16 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.coachfootjeune.R
 import com.example.coachfootjeune.navigation.OngletAccueil
+import com.example.coachfootjeune.ui.commun.LogoClub
+import com.example.coachfootjeune.ui.theme.Dimens
 
 @Composable
 fun HomeScreen(
@@ -37,64 +39,73 @@ fun HomeScreen(
     content: @Composable () -> Unit,
 ) {
     val titre = when (ongletSelectionne) {
-        OngletAccueil.EFFECTIF -> "Effectif"
-        OngletAccueil.MATCH -> "Match en cours"
-        OngletAccueil.HISTORIQUE -> "Historique"
+        OngletAccueil.EFFECTIF -> stringResource(R.string.accueil_titre_effectif)
+        OngletAccueil.MATCH -> stringResource(R.string.accueil_titre_match)
+        OngletAccueil.HISTORIQUE -> stringResource(R.string.accueil_titre_historique)
     }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Row(
-                modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 24.dp, vertical = 18.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(start = Dimens.spacingLarge, end = Dimens.spacingSmall, top = Dimens.spacingMedium, bottom = Dimens.spacingSmall),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMedium),
             ) {
-                Surface(
-                    modifier = Modifier.size(48.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.SportsSoccer, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    }
-                }
+                LogoClub(taille = Dimens.logoSmall)
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("PETIT CRAMPON", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Text(titre, style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        stringResource(R.string.marque).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(titre, style = MaterialTheme.typography.headlineMedium)
                 }
                 if (onParametres != null) {
                     IconButton(onClick = onParametres) {
-                        Icon(Icons.Default.Settings, contentDescription = "Paramètres")
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.accueil_parametres))
                     }
                 }
                 if (onDeconnexion != null) {
                     IconButton(onClick = onDeconnexion) {
-                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Se déconnecter")
+                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = stringResource(R.string.accueil_deconnexion))
                     }
                 }
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 8.dp) {
-                OngletAccueil.entries.forEach { onglet ->
-                    NavigationBarItem(
-                        selected = onglet == ongletSelectionne,
-                        onClick = { onSelectOnglet(onglet) },
-                        icon = { Icon(onglet.icone, contentDescription = null) },
-                        label = { Text(onglet.libelle) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                    )
+            Column {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest, tonalElevation = 0.dp) {
+                    OngletAccueil.entries.forEach { onglet ->
+                        NavigationBarItem(
+                            selected = onglet == ongletSelectionne,
+                            onClick = { onSelectOnglet(onglet) },
+                            icon = { Icon(onglet.icone, contentDescription = null) },
+                            label = { Text(libelleOnglet(onglet), style = MaterialTheme.typography.labelLarge) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                        )
+                    }
                 }
             }
         },
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) { content() }
     }
+}
+
+@Composable
+private fun libelleOnglet(onglet: OngletAccueil): String = when (onglet) {
+    OngletAccueil.EFFECTIF -> stringResource(R.string.onglet_effectif)
+    OngletAccueil.MATCH -> stringResource(R.string.onglet_match)
+    OngletAccueil.HISTORIQUE -> stringResource(R.string.onglet_historique)
 }

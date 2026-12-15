@@ -24,13 +24,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -54,6 +54,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -61,18 +62,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.coachfootjeune.R
 import com.example.coachfootjeune.domain.model.Dispositif
 import com.example.coachfootjeune.domain.model.MatchFormat
 import com.example.coachfootjeune.domain.model.Player
 import com.example.coachfootjeune.domain.model.Poste
+import com.example.coachfootjeune.ui.commun.EnTeteEcran
+import com.example.coachfootjeune.ui.commun.TitreSection
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
 import com.example.coachfootjeune.ui.theme.Dimens
 
-private val VertClair = Color(0xFF4CAF50)
-private val VertFonce = Color(0xFF43A047)
-private val Ligne = Color.White
+private val VertClair = Color(0xFF3E9A5C)
+private val VertFonce = Color(0xFF368C52)
+private val Ligne = Color.White.copy(alpha = 0.85f)
 private val JauneGardien = Color(0xFFFFD54F)
-private val OrangeAvertissement = Color(0xFFB26A00)
+private val Encre = Color(0xFF0D1620)
 private val FormePion = RoundedCornerShape(50)
 private val LargeurEmplacement = 76.dp
 private val HauteurEmplacement = 40.dp
@@ -113,7 +117,6 @@ fun CompositionScreen(
     onRetour: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // État purement visuel du geste en cours : la composition elle-même vit dans le ViewModel.
     val glisser = remember { EtatGlisser() }
     val deposer: (String, CibleDepot) -> Unit = { joueurId, cible ->
         when (cible) {
@@ -152,9 +155,20 @@ fun CompositionScreen(
             Button(
                 onClick = onValider,
                 enabled = !state.estValidee,
-                modifier = Modifier.fillMaxWidth().padding(bottom = Dimens.spacingSmall),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Dimens.minTouchTarget)
+                    .padding(bottom = Dimens.spacingSmall),
             ) {
-                Text(if (state.estValidee) "Composition validée" else "Valider la composition")
+                if (state.estValidee) {
+                    Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(Dimens.iconSmall))
+                }
+                Text(
+                    stringResource(if (state.estValidee) R.string.composition_validee else R.string.composition_valider),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = if (state.estValidee) Dimens.spacingSmall else 0.dp),
+                )
             }
         }
         PionFlottant(glisser = glisser)
@@ -163,23 +177,19 @@ fun CompositionScreen(
 
 @Composable
 private fun EnTeteComposition(onRetour: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onRetour) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
-        }
-        Text("Composition", style = MaterialTheme.typography.headlineMedium)
-    }
+    EnTeteEcran(titre = stringResource(R.string.composition_titre), onRetour = onRetour)
 }
 
 @Composable
 private fun SelecteurFormat(format: MatchFormat, onChangerFormat: (MatchFormat) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
-        Text("Format", style = MaterialTheme.typography.labelLarge)
+        TitreSection(texte = stringResource(R.string.composition_format))
         MatchFormat.entries.forEach { f ->
             FilterChip(
                 selected = f == format,
                 onClick = { onChangerFormat(f) },
-                label = { Text("À ${f.joueursParEquipe}") },
+                label = { Text(stringResource(R.string.format_joueurs, f.joueursParEquipe), style = MaterialTheme.typography.labelLarge) },
+                shape = MaterialTheme.shapes.medium,
             )
         }
     }
@@ -192,12 +202,13 @@ private fun SelecteurDispositif(dispositif: Dispositif, onChangerDispositif: (Di
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
     ) {
-        Text("Dispositif", style = MaterialTheme.typography.labelLarge)
+        TitreSection(texte = stringResource(R.string.composition_dispositif))
         Dispositif.pour(dispositif.format).forEach { d ->
             FilterChip(
                 selected = d == dispositif,
                 onClick = { onChangerDispositif(d) },
-                label = { Text(d.libelle) },
+                label = { Text(d.libelle, style = MaterialTheme.typography.labelLarge) },
+                shape = MaterialTheme.shapes.medium,
             )
         }
     }
@@ -207,11 +218,15 @@ private fun SelecteurDispositif(dispositif: Dispositif, onChangerDispositif: (Di
 private fun AideComposition(state: CompositionUiState) {
     val selection = state.joueurSelectionne
     val texte = when {
-        selection == null -> "Glisse un joueur sur le terrain, ou touche-le puis touche un emplacement."
-        state.banc.any { it.id == selection.id } -> "Touche un emplacement pour faire entrer ${selection.prenom}."
-        else -> "Touche un emplacement pour déplacer ${selection.prenom}, ou le banc pour libérer sa place."
+        selection == null -> stringResource(R.string.composition_aide_defaut)
+        state.banc.any { it.id == selection.id } -> stringResource(R.string.composition_aide_entrer, selection.prenom)
+        else -> stringResource(R.string.composition_aide_deplacer, selection.prenom)
     }
-    Text(texte, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(
+        texte,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (selection == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+    )
 }
 
 @Composable
@@ -222,7 +237,7 @@ private fun Terrain(
     onClicEmplacement: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BoxWithConstraints(modifier = modifier.clip(MaterialTheme.shapes.medium)) {
+    BoxWithConstraints(modifier = modifier.clip(MaterialTheme.shapes.large)) {
         LignesTerrain(modifier = Modifier.fillMaxSize())
         val positions = positionsEmplacements(state.dispositif)
         state.emplacements.forEach { emplacement ->
@@ -335,7 +350,7 @@ private fun EmplacementVide(estPosteGardien: Boolean, bordure: Color, onClick: (
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = if (estPosteGardien) "Gardien" else "+",
+            text = stringResource(if (estPosteGardien) R.string.commun_gardien else R.string.composition_emplacement_vide),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = Color.White,
@@ -353,22 +368,26 @@ private fun Banc(
     onClicBanc: () -> Unit,
 ) {
     val survole = glisser.cibleSous() == CibleDepot.Banc
-    val forme = MaterialTheme.shapes.medium
+    val forme = MaterialTheme.shapes.large
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .onGloballyPositioned { glisser.zoneBanc = it.boundsInRoot() }
             .clip(forme)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(2.dp, if (survole) MaterialTheme.colorScheme.primary else Color.Transparent, forme)
+            .background(if (survole) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest)
+            .border(
+                if (survole) 2.dp else Dimens.borderThin,
+                if (survole) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                forme,
+            )
             .clickable(onClick = onClicBanc)
-            .padding(Dimens.spacingSmall),
+            .padding(Dimens.spacingMedium),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
     ) {
-        Text("Banc (${joueurs.size})", style = MaterialTheme.typography.titleSmall)
+        TitreSection(texte = stringResource(R.string.composition_banc, joueurs.size))
         if (joueurs.isEmpty()) {
             Text(
-                "Aucun joueur présent sur le banc.",
+                stringResource(R.string.composition_banc_vide),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -394,7 +413,6 @@ private fun Banc(
     }
 }
 
-/** Joueur déplaçable : un clic le sélectionne, un glisser le dépose sur un emplacement ou sur le banc. */
 @Composable
 private fun PionJoueur(
     joueur: Player,
@@ -440,15 +458,14 @@ private fun EtiquetteJoueur(joueur: Player, fond: Color, bordure: Color?, modifi
         modifier = modifier
             .clip(FormePion)
             .background(fond)
-            .border(if (bordure != null) 3.dp else 1.dp, bordure ?: Color.Black.copy(alpha = 0.12f), FormePion)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .border(if (bordure != null) 3.dp else Dimens.borderThin, bordure ?: Encre.copy(alpha = 0.12f), FormePion)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = if (joueur.estGardien) "${joueur.prenom} (G)" else joueur.prenom,
+            text = if (joueur.estGardien) stringResource(R.string.composition_joueur_gardien, joueur.prenom) else joueur.prenom,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium,
-            color = Color.Black,
+            color = Encre,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -479,21 +496,28 @@ private fun Avertissements(state: CompositionUiState) {
     state.avertissements.forEach { avertissement ->
         val texte = when (avertissement) {
             AvertissementComposition.GARDIEN_NON_GARDIEN ->
-                "${state.gardien?.prenom} est dans les buts mais n'est pas noté gardien."
+                stringResource(R.string.composition_avertissement_gardien, state.gardien?.prenom.toString())
             AvertissementComposition.INCOMPLETE ->
-                "Composition incomplète : ${state.nombreTitulaires} / ${state.emplacements.size} titulaires."
+                stringResource(R.string.composition_avertissement_incomplete, state.nombreTitulaires, state.emplacements.size)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
-            Icon(Icons.Default.Warning, contentDescription = null, tint = OrangeAvertissement, modifier = Modifier.size(18.dp))
-            Text(texte, style = MaterialTheme.typography.bodySmall, color = OrangeAvertissement)
+        Surface(
+            color = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = Dimens.spacingSmall + Dimens.spacingXSmall, vertical = Dimens.spacingSmall),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
+            ) {
+                Icon(Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(Dimens.iconSmall))
+                Text(texte, style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
 
-/**
- * Positions relatives (0..1) des emplacements sur le terrain : le gardien (index 0) défend le but du bas,
- * puis chaque ligne du dispositif, de la défense à l'attaque, de gauche à droite.
- */
 private fun positionsEmplacements(dispositif: Dispositif): List<Offset> {
     val lignes = dispositif.lignes
     val positions = mutableListOf(Offset(0.5f, 0.9f))
@@ -513,7 +537,6 @@ private sealed interface CibleDepot {
     data object Banc : CibleDepot
 }
 
-/** Suit le joueur glissé et les zones de dépôt, en coordonnées de la fenêtre. */
 @Stable
 private class EtatGlisser {
     var joueur by mutableStateOf<Player?>(null)

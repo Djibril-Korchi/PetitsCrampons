@@ -1,17 +1,18 @@
 package com.example.coachfootjeune.ui.players
-import androidx.compose.foundation.horizontalScroll
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -19,15 +20,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.coachfootjeune.R
 import com.example.coachfootjeune.domain.model.Poste
+import com.example.coachfootjeune.ui.commun.CarteSection
+import com.example.coachfootjeune.ui.commun.EnTeteEcran
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
+import com.example.coachfootjeune.ui.theme.Dimens
 
 @Composable
 fun AddPlayerScreen(
@@ -42,70 +44,62 @@ fun AddPlayerScreen(
     val erreurPrenom = remember { mutableStateOf(false) }
     val erreurPoste = remember { mutableStateOf(false) }
 
-
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
-            .safeDrawingPadding(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .safeDrawingPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingMedium),
     ){
-        Text("Nouveau joueur", style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(
-            value = prenom.value,
-            onValueChange = { prenom.value = it; erreurPrenom.value = false },
-            label = { Text("Prénom") },
-            isError = erreurPrenom.value,
-            supportingText = { if (erreurPrenom.value) Text("Le prénom est obligatoire") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = numero.value,
-            onValueChange = { saisie ->
-                numero.value = saisie.filter { it.isDigit() }.take(NUMERO_MAILLOT_LONGUEUR_MAX)
-                erreurNumero.value = false
-            },
-            label = { Text(stringResource(R.string.joueur_numero_label)) },
-            isError = erreurNumero.value,
-            supportingText = { if (erreurNumero.value) Text(stringResource(R.string.joueur_numero_erreur)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text("Poste préféré", style = MaterialTheme.typography.labelLarge)
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Poste.entries.forEach { p ->
-                FilterChip(
-                    selected = poste.value == p,
-                    onClick = {
-                        poste.value = p
-                        estGardien.value = p == Poste.GARDIEN
-                        erreurPoste.value = false
-                    },
-                    label = { Text(p.libelle) },
-                )
-            }
-        }
-        if (erreurPoste.value) {
-            Text(
-                "Le poste est obligatoire",
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
+        EnTeteEcran(titre = stringResource(R.string.joueur_nouveau_titre), onRetour = onRetour)
+        CarteSection {
+            OutlinedTextField(
+                value = prenom.value,
+                onValueChange = { prenom.value = it; erreurPrenom.value = false },
+                label = { Text(stringResource(R.string.joueur_prenom)) },
+                isError = erreurPrenom.value,
+                supportingText = { if (erreurPrenom.value) Text(stringResource(R.string.joueur_erreur_prenom)) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = numero.value,
+                onValueChange = { saisie ->
+                    numero.value = saisie.filter { it.isDigit() }.take(NUMERO_MAILLOT_LONGUEUR_MAX)
+                    erreurNumero.value = false
+                },
+                label = { Text(stringResource(R.string.joueur_numero_label)) },
+                isError = erreurNumero.value,
+                supportingText = { if (erreurNumero.value) Text(stringResource(R.string.joueur_numero_erreur)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = estGardien.value, onCheckedChange = { estGardien.value = it })
-            Text("Gardien de but")
+        CarteSection {
+            ChoixPoste(
+                poste = poste.value,
+                erreur = erreurPoste.value,
+                onChoix = { p ->
+                    poste.value = p
+                    estGardien.value = p == Poste.GARDIEN
+                    erreurPoste.value = false
+                },
+            )
+            CaseGardien(estGardien = estGardien.value, onChange = { estGardien.value = it })
         }
 
-        // Boutons
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onRetour, modifier = Modifier.weight(1f)) {
-                Text("Annuler")
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)) {
+            OutlinedButton(
+                onClick = onRetour,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.weight(1f).heightIn(min = Dimens.minTouchTarget),
+            ) {
+                Text(stringResource(R.string.commun_annuler))
             }
             Button(
                 onClick = {
@@ -118,15 +112,15 @@ fun AddPlayerScreen(
                         onAjouter(prenomPropre, numeroValide, poste.value, estGardien.value)
                     }
                 },
-                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.weight(1f).heightIn(min = Dimens.minTouchTarget),
             ) {
-                Text("Ajouter")
+                Text(stringResource(R.string.joueur_ajouter))
             }
         }
     }
-
-
 }
+
 @Preview(showBackground = true)
 @Composable
 private fun AddPlayerScreenPreview() {

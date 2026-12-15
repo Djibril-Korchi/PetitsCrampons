@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
@@ -31,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -59,6 +60,7 @@ import com.example.coachfootjeune.R
 import com.example.coachfootjeune.domain.model.EventType
 import com.example.coachfootjeune.domain.model.Match
 import com.example.coachfootjeune.domain.usecase.SetEventNoteUseCase
+import com.example.coachfootjeune.ui.commun.CarteSection
 import com.example.coachfootjeune.ui.theme.CoachFootJeuneTheme
 import com.example.coachfootjeune.ui.theme.Dimens
 import kotlinx.coroutines.launch
@@ -175,6 +177,8 @@ private fun ReviewTopBar(
                 stringResource(R.string.match_detail_title, it.adversaire, it.scoreEquipe, it.scoreAdversaire)
             }.orEmpty(),
             style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         if (match != null) {
@@ -182,7 +186,8 @@ private fun ReviewTopBar(
                 selected = state.seulementEpingles,
                 onClick = { onSetSeulementEpingles(!state.seulementEpingles) },
                 label = { Text(stringResource(R.string.review_pinned_only, state.nombreEpingles)) },
-                leadingIcon = { Icon(Icons.Default.PushPin, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Default.PushPin, contentDescription = null, modifier = Modifier.size(Dimens.iconSmall)) },
+                shape = MaterialTheme.shapes.medium,
             )
         }
     }
@@ -221,14 +226,20 @@ private fun ReviewEventPage(item: TimelineItem) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMedium, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = stringResource(R.string.match_detail_minute, item.minute),
-            style = MaterialTheme.typography.displayLarge,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            shape = MaterialTheme.shapes.extraLarge,
+        ) {
+            Text(
+                text = stringResource(R.string.match_detail_minute, item.minute),
+                style = MaterialTheme.typography.displayLarge,
+                modifier = Modifier.padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingSmall),
+            )
+        }
         Text(text = timelineTitle(item), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
         timelineScore(item)?.let {
-            Text(text = it, style = MaterialTheme.typography.headlineSmall)
+            Text(text = it, style = MaterialTheme.typography.displaySmall)
         }
         item.commentaire?.let {
             Text(
@@ -239,12 +250,11 @@ private fun ReviewEventPage(item: TimelineItem) {
             )
         }
         annotationText(item)?.let {
-            Card(modifier = Modifier.fillMaxWidth()) {
+            CarteSection {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(Dimens.spacingMedium),
                 )
             }
         }
@@ -263,12 +273,13 @@ private fun ReviewActions(
     ) {
         FilledTonalButton(
             onClick = { onSetPinned(item.eventId, !item.estEpingle) },
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.weight(1f).heightIn(min = Dimens.minTouchTarget),
         ) {
             Icon(
                 imageVector = if (item.estEpingle) Icons.Filled.PushPin else Icons.Outlined.PushPin,
                 contentDescription = null,
-                modifier = Modifier.size(Dimens.spacingLarge),
+                modifier = Modifier.size(Dimens.iconSmall),
             )
             Text(
                 text = stringResource(if (item.estEpingle) R.string.review_unpin else R.string.review_pin),
@@ -277,9 +288,10 @@ private fun ReviewActions(
         }
         OutlinedButton(
             onClick = { onEditNote(item.eventId) },
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.weight(1f).heightIn(min = Dimens.minTouchTarget),
         ) {
-            Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(Dimens.spacingLarge))
+            Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(Dimens.iconSmall))
             Text(
                 text = stringResource(if (item.noteCoach == null) R.string.review_note_add else R.string.review_note_edit),
                 modifier = Modifier.padding(start = Dimens.spacingSmall),
@@ -306,7 +318,8 @@ private fun ReviewNavigation(pagerState: PagerState, pageCount: Int) {
         }
         Text(
             text = stringResource(R.string.review_position, page + 1, pageCount),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         IconButton(
             onClick = { scope.launch { pagerState.animateScrollToPage(page + 1) } },
@@ -348,7 +361,12 @@ private fun NoteDialog(initialNote: String, onDismiss: () -> Unit, onSave: (Stri
 @Composable
 private fun ReviewMessage(text: String) {
     Box(modifier = Modifier.fillMaxSize().padding(Dimens.spacingLarge), contentAlignment = Alignment.Center) {
-        Text(text = text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
